@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妈妈的股票手记</title>
+<style>
+  :root {
+    --bg: #f7f4ec;
+    --bg2: #e8f5ee;
+    --card: #ffffff;
+    --text: #2f3a35;
+    --muted: #7a857f;
+    --line: #e6e1d6;
+    --up: #d9443a;        /* 红涨 */
+    --up-bg: #fdecea;
+    --down: #2e9b63;      /* 绿跌 */
+    --down-bg: #e5f5ec;
+    --primary: #e8804a;
+    --primary-dark: #d26a34;
+    --mint: #5fb38f;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: 1px; }
+  .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 1rem; }
+  h2 { font-size: 1.45rem; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+  .section-tip { color: var(--muted); font-size: 0.95rem; margin: 0 0 18px; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 26px;
+    margin-bottom: 28px;
+    box-shadow: 0 6px 24px rgba(80, 90, 70, 0.08);
+    border: 1px solid var(--line);
+  }
+
+  /* 汇总卡 */
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  .stat { background: #faf8f2; border-radius: 18px; padding: 18px 16px; text-align: center; }
+  .stat .label { color: var(--muted); font-size: 1rem; margin-bottom: 6px; }
+  .stat .value { font-size: 1.75rem; font-weight: 800; line-height: 1.3; word-break: break-all; }
+  .stat .value .line { display: block; }
+  .actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 16px; font-weight: 700; transition: transform .08s, background .2s; }
+  button:active { transform: scale(0.97); }
+  .btn-big { font-size: 1.2rem; padding: 16px 26px; flex: 1; min-width: 200px; }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(232,128,74,.35); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-soft { background: var(--bg2); color: #2c6e52; border: 2px solid #bfe3cf; }
+  .btn-soft:hover { background: #d8efe2; }
+  .btn-sell { background: var(--up); color: #fff; font-size: 1.15rem; padding: 14px 22px; box-shadow: 0 4px 12px rgba(217,68,58,.3); }
+  .btn-sell:hover { background: #c23a31; }
+  .btn-small { font-size: 0.95rem; padding: 8px 14px; background: #f1eee6; color: var(--text); }
+  .btn-small:hover { background: #e6e1d6; }
+  .btn-del { color: #a14a3f; }
+
+  /* 列表项 */
+  .item {
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    background: #fffdf9;
+  }
+  .item-main { flex: 1; min-width: 0; }
+  .item-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .tag { font-size: 0.85rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #eef6f1; color: #2c6e52; }
+  .info-row { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 1.05rem; }
+  .info-row b { font-size: 1.15rem; }
+  .muted { color: var(--muted); }
+  .note { margin-top: 6px; color: var(--muted); font-size: 0.95rem; }
+  .item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .item-side .small-btns { display: flex; gap: 8px; }
+
+  .trade-pl { text-align: right; padding: 12px 16px; border-radius: 16px; min-width: 170px; }
+  .trade-pl .amt { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+  .trade-pl .pct { font-size: 1.1rem; font-weight: 700; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .bg-up { background: var(--up-bg); }
+  .bg-down { background: var(--down-bg); }
+  .bg-flat { background: #f3f1ec; }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 1.1rem; border: 2px dashed var(--line); border-radius: 20px; }
+
+  /* 弹窗 */
+  .mask { position: fixed; inset: 0; background: rgba(40, 45, 40, 0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .mask.show { display: flex; }
+  .modal { background: #fff; border-radius: 26px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .modal h3 { font-size: 1.6rem; margin: 0 0 18px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; font-size: 1.25rem; padding: 14px 16px; border-radius: 14px;
+    border: 2px solid #ddd6c8; background: #fffdf8; font-family: inherit; color: var(--text);
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--mint); box-shadow: 0 0 0 4px rgba(95,179,143,.18); }
+  .field .hint { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cur-switch { display: flex; gap: 10px; }
+  .cur-switch label { flex: 1; margin: 0; }
+  .cur-switch input { display: none; }
+  .cur-switch span {
+    display: block; text-align: center; padding: 12px; border-radius: 14px; font-size: 1.2rem; font-weight: 700;
+    border: 2px solid #ddd6c8; background: #fffdf8; cursor: pointer;
+  }
+  .cur-switch input:checked + span { border-color: var(--mint); background: var(--bg2); color: #2c6e52; }
+  .preview { background: #faf8f2; border-radius: 16px; padding: 14px 16px; font-size: 1.15rem; margin: 6px 0 18px; }
+  .preview .big { font-size: 1.5rem; font-weight: 800; }
+  .modal-actions { display: flex; gap: 12px; }
+  .modal-actions button { flex: 1; font-size: 1.2rem; padding: 15px; }
+  .btn-cancel { background: #f1eee6; color: var(--text); }
+  .error { color: var(--up); font-weight: 700; min-height: 1.4em; margin-bottom: 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px); background: #2f3a35; color: #fff; padding: 14px 26px; border-radius: 999px; font-size: 1.1rem; opacity: 0; transition: all .3s; pointer-events: none; z-index: 200; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 680px) {
+    html { font-size: 17px; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .item { flex-direction: column; align-items: stretch; }
+    .item-side { align-items: stretch; }
+    .item-side .small-btns { justify-content: flex-end; }
+    .trade-pl { text-align: left; }
+    .btn-sell { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📒 妈妈的股票手记</h1>
+  <p class="subtitle">记下每一笔买卖，赚了多少一目了然 · <span class="up">红色是赚</span> · <span class="down">绿色是亏</span></p>
+
+  <!-- 汇总 -->
+  <div class="card">
+    <div class="summary-grid">
+      <div class="stat">
+        <div class="label">💰 持仓总本金</div>
+        <div class="value" id="sumCost">-</div>
+      </div>
+      <div class="stat">
+        <div class="label">🎯 已落袋盈亏</div>
+        <div class="value" id="sumPL">-</div>
+      </div>
+      <div class="stat">
+        <div class="label">📈 持有股票</div>
+        <div class="value" id="sumCount">-</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-big btn-primary" onclick="openBuy()">＋ 添加新买入</button>
+      <button class="btn-big btn-soft" onclick="exportCSV()">⬇ 导出账单 (CSV)</button>
+    </div>
+  </div>
+
+  <!-- A 当前持仓 -->
+  <div class="card">
+    <h2>🧺 当前持仓</h2>
+    <p class="section-tip">正在拿着的股票。卖掉时点右边红色的「卖出结算」。</p>
+    <div id="holdingList"></div>
+  </div>
+
+  <!-- B 已卖出 -->
+  <div class="card">
+    <h2>🏆 已卖出交易记录</h2>
+    <p class="section-tip">已经卖掉的每一笔，最新的在最上面。</p>
+    <div id="tradeList"></div>
+  </div>
+</div>
+
+<!-- 买入 / 修改弹窗 -->
+<div class="mask" id="buyMask">
+  <div class="modal">
+    <h3 id="buyTitle">添加新买入</h3>
+    <div class="field">
+      <label>股票代码 / 名称</label>
+      <input id="bName" placeholder="例如：KORU 或 贵州茅台" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>币种</label>
+      <div class="cur-switch">
+        <label><input type="radio" name="bCur" value="$" checked><span>$ 美元</span></label>
+        <label><input type="radio" name="bCur" value="¥"><span>¥ 人民币</span></label>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>买入价格</label>
+        <input id="bPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>买入股数</label>
+        <input id="bShares" type="number" inputmode="decimal" step="any" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field">
+      <label>买入日期</label>
+      <input id="bDate" type="date">
+    </div>
+    <div class="field">
+      <label>备注（可不填）</label>
+      <input id="bNote" placeholder="例如：听朋友推荐" maxlength="60" autocomplete="off">
+    </div>
+    <div class="preview">持仓总成本：<span class="big" id="bPreview">-</span></div>
+    <div class="error" id="bError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeMask('buyMask')">取消</button>
+      <button class="btn-primary" onclick="saveBuy()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 卖出结算弹窗 -->
+<div class="mask" id="sellMask">
+  <div class="modal">
+    <h3 id="sellTitle">卖出结算</h3>
+    <div class="preview" id="sellInfo"></div>
+    <div class="field">
+      <label>卖出价格</label>
+      <input id="sPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label>卖出股数</label>
+      <input id="sShares" type="number" inputmode="decimal" step="any" min="0">
+      <div class="hint" id="sHint"></div>
+    </div>
+    <div class="field">
+      <label>卖出日期</label>
+      <input id="sDate" type="date">
+    </div>
+    <div class="preview">本次盈亏：<span class="big" id="sPreview">-</span></div>
+    <div class="error" id="sError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeMask('sellMask')">取消</button>
+      <button class="btn-sell" onclick="confirmSell()">确认卖出</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORE_KEY = 'mom_stock_tracker_v1';
+
+  // ---------- 工具函数 ----------
+  const $ = id => document.getElementById(id);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+
+  function localDate(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function money(n, cur) {
+    return cur + Number(round2(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function signedMoney(n, cur) {
+    const v = round2(n);
+    return (v > 0 ? '+' : v < 0 ? '-' : '') + money(Math.abs(v), cur);
+  }
+  function price(n) {
+    // 价格最多保留 4 位小数，至少 2 位
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  }
+  function qty(n) {
+    return Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
+  }
+  function pctText(p) {
+    const v = round2(p);
+    return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  }
+  const cls = n => round2(n) > 0 ? 'up' : round2(n) < 0 ? 'down' : '';
+  const bgCls = n => round2(n) > 0 ? 'bg-up' : round2(n) < 0 ? 'bg-down' : 'bg-flat';
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ---------- 数据 ----------
+  let data = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.holdings) && Array.isArray(d.trades)) return d;
+      }
+    } catch (e) { /* 数据损坏时重新初始化 */ }
+    const init = {
+      holdings: [],
+      trades: [{
+        id: uid(),
+        name: 'KORU',
+        cur: '$',
+        shares: 270,
+        buyPrice: 7.33,
+        sellPrice: 9,
+        buyDate: localDate(-31),
+        sellDate: localDate(-1),
+        note: '示例记录，可删除',
+        created: Date.now()
+      }]
+    };
+    localStorage.setItem(STORE_KEY, JSON.stringify(init));
+    return init;
+  }
+  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+  const tradePL = t => (t.sellPrice - t.buyPrice) * t.shares;
+  const tradePct = t => t.buyPrice > 0 ? (t.sellPrice - t.buyPrice) / t.buyPrice * 100 : 0;
+
+  // 按币种分组求和
+  function groupSum(list, fn) {
+    const m = {};
+    list.forEach(x => { m[x.cur] = (m[x.cur] || 0) + fn(x); });
+    return m;
+  }
+
+  // ---------- 渲染 ----------
+  function render() {
+    // 汇总
+    const costs = groupSum(data.holdings, h => h.price * h.shares);
+    const pls = groupSum(data.trades, tradePL);
+    const order = ['$', '¥'];
+
+    const costKeys = order.filter(c => costs[c] !== undefined);
+    $('sumCost').innerHTML = costKeys.length
+      ? costKeys.map(c => `<span class="line">${money(costs[c], c)}</span>`).join('')
+      : '<span class="line">$0.00</span>';
+
+    const plKeys = order.filter(c => pls[c] !== undefined);
+    $('sumPL').innerHTML = plKeys.length
+      ? plKeys.map(c => `<span class="line ${cls(pls[c])}">${signedMoney(pls[c], c)}</span>`).join('')
+      : '<span class="line">$0.00</span>';
+
+    const names = new Set(data.holdings.map(h => h.name.trim().toUpperCase()));
+    $('sumCount').innerHTML = `${names.size} <span style="font-size:1.1rem;font-weight:600">只</span>`;
+
+    // 持仓
+    const hl = $('holdingList');
+    if (!data.holdings.length) {
+      hl.innerHTML = '<div class="empty">现在还没有持仓 🌱<br>点上面橙色的「添加新买入」记一笔吧</div>';
+    } else {
+      const sorted = [...data.holdings].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.created - a.created);
+      hl.innerHTML = sorted.map(h => `
+        <div class="item">
+          <div class="item-main">
+            <div class="item-title">${esc(h.name)} <span class="tag">${h.cur === '$' ? '美元' : '人民币'}</span></div>
+            <div class="info-row">
+              <span>买入价 <b>${h.cur}${price(h.price)}</b></span>
+              <span>股数 <b>${qty(h.shares)}</b></span>
+            </div>
+            <div class="info-row">
+              <span>总成本 <b>${money(h.price * h.shares, h.cur)}</b></span>
+              <span class="muted">买入日 ${esc(h.date || '-')}</span>
+            </div>
+            ${h.note ? `<div class="note">📝 ${esc(h.note)}</div>` : ''}
+          </div>
+          <div class="item-side">
+            <button class="btn-sell" onclick="openSell('${h.id}')">卖出结算</button>
+            <div class="small-btns">
+              <button class="btn-small" onclick="openBuy('${h.id}')">✏️ 修改</button>
+              <button class="btn-small btn-del" onclick="delHolding('${h.id}')">🗑 删除</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    // 已卖出
+    const tl = $('tradeList');
+    if (!data.trades.length) {
+      tl.innerHTML = '<div class="empty">还没有卖出记录</div>';
+    } else {
+      const sorted = [...data.trades].sort((a, b) => (b.sellDate || '').localeCompare(a.sellDate || '') || b.created - a.created);
+      tl.innerHTML = sorted.map(t => {
+        const pl = tradePL(t), pct = tradePct(t);
+        return `
+        <div class="item">
+          <div class="item-main">
+            <div class="item-title">${esc(t.name)} <span class="tag">${qty(t.shares)} 股</span></div>
+            <div class="info-row">
+              <span>买入价 <b>${t.cur}${price(t.buyPrice)}</b></span>
+              <span>卖出价 <b>${t.cur}${price(t.sellPrice)}</b></span>
+            </div>
+            <div class="info-row muted">
+              <span>买入 ${esc(t.buyDate || '-')}</span>
+              <span>卖出 ${esc(t.sellDate || '-')}</span>
+            </div>
+            ${t.note ? `<div class="note">📝 ${esc(t.note)}</div>` : ''}
+          </div>
+          <div class="item-side">
+            <div class="trade-pl ${bgCls(pl)}">
+              <div class="amt ${cls(pl)}">${signedMoney(pl, t.cur)}</div>
+              <div class="pct ${cls(pl)}">${pctText(pct)}</div>
+            </div>
+            <div class="small-btns">
+              <button class="btn-small btn-del" onclick="delTrade('${t.id}')">🗑 删除</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // ---------- 弹窗 ----------
+  function openMask(id) { $(id).classList.add('show'); }
+  function closeMask(id) { $(id).classList.remove('show'); }
+  document.querySelectorAll('.mask').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeMask(m.id); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.mask.show').forEach(m => closeMask(m.id)); });
+
+  // ---------- 买入 / 修改 ----------
+  let editingId = null;
+  const getCur = () => document.querySelector('input[name="bCur"]:checked').value;
+
+  function openBuy(id) {
+    editingId = id || null;
+    const h = id ? data.holdings.find(x => x.id === id) : null;
+    $('buyTitle').textContent = h ? '修改持仓' : '添加新买入';
+    $('bName').value = h ? h.name : '';
+    document.querySelector(`input[name="bCur"][value="${h ? h.cur : '$'}"]`).checked = true;
+    $('bPrice').value = h ? h.price : '';
+    $('bShares').value = h ? h.shares : '';
+    $('bDate').value = h ? (h.date || localDate()) : localDate();
+    $('bNote').value = h ? (h.note || '') : '';
+    $('bError').textContent = '';
+    updateBuyPreview();
+    openMask('buyMask');
+    setTimeout(() => $('bName').focus(), 50);
+  }
+
+  function updateBuyPreview() {
+    const p = parseFloat($('bPrice').value), s = parseFloat($('bShares').value);
+    $('bPreview').textContent = (p > 0 && s > 0) ? money(p * s, getCur()) : '-';
+  }
+  ['bPrice', 'bShares'].forEach(id => $(id).addEventListener('input', updateBuyPreview));
+  document.querySelectorAll('input[name="bCur"]').forEach(r => r.addEventListener('change', updateBuyPreview));
+
+  function saveBuy() {
+    const name = $('bName').value.trim();
+    const p = parseFloat($('bPrice').value);
+    const s = parseFloat($('bShares').value);
+    const date = $('bDate').value || localDate();
+    const note = $('bNote').value.trim();
+    if (!name) return $('bError').textContent = '请填写股票代码或名称';
+    if (!(p > 0)) return $('bError').textContent = '请填写正确的买入价格';
+    if (!(s > 0)) return $('bError').textContent = '请填写正确的买入股数';
+
+    if (editingId) {
+      const h = data.holdings.find(x => x.id === editingId);
+      Object.assign(h, { name, cur: getCur(), price: p, shares: s, date, note });
+      toast('✅ 已修改');
+    } else {
+      data.holdings.push({ id: uid(), name, cur: getCur(), price: p, shares: s, date, note, created: Date.now() });
+      toast('✅ 已记下这笔买入');
+    }
+    save(); render(); closeMask('buyMask');
+  }
+
+  function delHolding(id) {
+    const h = data.holdings.find(x => x.id === id);
+    if (!h || !confirm(`确定要删除「${h.name}」这条持仓吗？\n（删除后不会计入卖出记录）`)) return;
+    data.holdings = data.holdings.filter(x => x.id !== id);
+    save(); render(); toast('已删除');
+  }
+
+  // ---------- 卖出结算 ----------
+  let sellingId = null;
+
+  function openSell(id) {
+    const h = data.holdings.find(x => x.id === id);
+    if (!h) return;
+    sellingId = id;
+    $('sellTitle').textContent = `卖出结算 · ${h.name}`;
+    $('sellInfo').innerHTML = `买入价 <b>${h.cur}${price(h.price)}</b> &nbsp;·&nbsp; 持有 <b>${qty(h.shares)}</b> 股`;
+    $('sPrice').value = '';
+    $('sShares').value = h.shares;
+    $('sDate').value = localDate();
+    $('sHint').textContent = `默认全部卖出（最多 ${qty(h.shares)} 股），也可以只卖一部分`;
+    $('sError').textContent = '';
+    updateSellPreview();
+    openMask('sellMask');
+    setTimeout(() => $('sPrice').focus(), 50);
+  }
+
+  function updateSellPreview() {
+    const h = data.holdings.find(x => x.id === sellingId);
+    const p = parseFloat($('sPrice').value), s = parseFloat($('sShares').value);
+    const el = $('sPreview');
+    if (!h || !(p > 0) || !(s > 0)) { el.textContent = '-'; el.className = 'big'; return; }
+    const pl = (p - h.price) * s;
+    const pct = (p - h.price) / h.price * 100;
+    el.textContent = `${signedMoney(pl, h.cur)} (${pctText(pct)})`;
+    el.className = 'big ' + cls(pl);
+  }
+  ['sPrice', 'sShares'].forEach(id => $(id).addEventListener('input', updateSellPreview));
+
+  function confirmSell() {
+    const h = data.holdings.find(x => x.id === sellingId);
+    if (!h) return closeMask('sellMask');
+    const p = parseFloat($('sPrice').value);
+    let s = parseFloat($('sShares').value);
+    const date = $('sDate').value || localDate();
+    if (!(p > 0)) return $('sError').textContent = '请填写卖出价格';
+    if (!(s > 0)) return $('sError').textContent = '请填写卖出股数';
+    if (s > h.shares + 1e-9) return $('sError').textContent = `最多只能卖 ${qty(h.shares)} 股`;
+
+    data.trades.push({
+      id: uid(), name: h.name, cur: h.cur, shares: s,
+      buyPrice: h.price, sellPrice: p, buyDate: h.date, sellDate: date,
+      note: h.note || '', created: Date.now()
+    });
+
+    const left = Math.round((h.shares - s) * 1e6) / 1e6;
+    if (left <= 0) {
+      data.holdings = data.holdings.filter(x => x.id !== h.id);
+    } else {
+      h.shares = left;
+    }
+    const pl = (p - h.price) * s;
+    save(); render(); closeMask('sellMask');
+    toast(pl >= 0 ? `🎉 卖出成功，赚了 ${money(pl, h.cur)}` : `已卖出，亏了 ${money(-pl, h.cur)}`);
+  }
+
+  function delTrade(id) {
+    const t = data.trades.find(x => x.id === id);
+    if (!t || !confirm(`确定要删除「${t.name}」这条卖出记录吗？`)) return;
+    data.trades = data.trades.filter(x => x.id !== id);
+    save(); render(); toast('已删除');
+  }
+
+  // ---------- 导出 CSV ----------
+  function exportCSV() {
+    const q = v => {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = [['类型', '股票', '币种', '股数', '买入价', '卖出价', '买入日期', '卖出日期', '成本', '盈亏', '收益率', '备注']];
+    data.holdings.forEach(h => rows.push([
+      '持仓中', h.name, h.cur, h.shares, h.price, '', h.date, '',
+      round2(h.price * h.shares).toFixed(2), '', '', h.note
+    ]));
+    [...data.trades].sort((a, b) => (b.sellDate || '').localeCompare(a.sellDate || '')).forEach(t => rows.push([
+      '已卖出', t.name, t.cur, t.shares, t.buyPrice, t.sellPrice, t.buyDate, t.sellDate,
+      round2(t.buyPrice * t.shares).toFixed(2), round2(tradePL(t)).toFixed(2), pctText(tradePct(t)), t.note
+    ]));
+    // 汇总行
+    rows.push([]);
+    const pls = groupSum(data.trades, tradePL);
+    Object.keys(pls).forEach(c => rows.push(['累计已落袋盈亏', '', c, '', '', '', '', '', '', round2(pls[c]).toFixed(2), '', '']));
+
+    const csv = '\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `股票账单_${localDate()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('📄 账单已导出');
+  }
+
+  render();
+</script>
+</body>
+</html>

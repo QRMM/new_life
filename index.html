@@ -703,7 +703,7 @@
             const plans = getStoredPlans();
             const plan = plans[currentActiveIndex];
             plan.books = plan.books || [];
-            plan.books.push({ name, status: '' });
+            plan.books.unshift({ name, status: '' });
             savePlans(plans); input.value = ''; renderBooks(plan.books);
             loadPlans();
         }
@@ -716,7 +716,7 @@
                 if (!name) return;
                 const plans = getStoredPlans(), plan = plans[currentActiveIndex];
                 plan.stocks = Array.isArray(plan.stocks) ? plan.stocks : [];
-                if (!plan.stocks.some(stock => (stock.name || '').trim().toLowerCase() === name.toLowerCase())) plan.stocks.push({ name, strategy: '' });
+                if (!plan.stocks.some(stock => (stock.name || '').trim().toLowerCase() === name.toLowerCase())) plan.stocks.unshift({ name, strategy: '' });
                 savePlans(plans); input.value = ''; renderCurrentEntries(); loadPlans();
                 return;
             }
@@ -779,7 +779,7 @@
             const ticker = raw.replace(/\s+/g, '').toUpperCase();
             const encoded = encodeURIComponent(ticker);
             return /^[A-Z][A-Z0-9.-]*$/.test(ticker)
-                ? `https://www.tradingview.com/chart/?symbol=${encoded}`
+                ? `https://www.futunn.com/stock/${encoded}-US`
                 : `https://www.tradingview.com/symbols/${encoded}/`;
         }
 
