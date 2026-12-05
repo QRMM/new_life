@@ -333,6 +333,46 @@
   }
   function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
 
+  // ---------- 已核准的妈妈账户初始数据（只补缺，不重复、不覆盖） ----------
+  // 只执行一次：写入后打上 seededMomV1 标记，之后妈妈卖出或删除这些股票，刷新页面也不会再被加回来
+  (function seedMomData() {
+    if (data.seededMomV1) return;
+    const code = s => String(s || '').trim().toUpperCase();
+    const near = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-6;
+    const base = Date.now();
+    let changed = false;
+
+    const seedHoldings = [
+      { name: 'AGQ',  shares: 97, price: 41.069 },
+      { name: 'BABA', shares: 25, price: 86.39 },
+      { name: 'GOOG', shares: 7,  price: 286.51 }
+    ];
+    seedHoldings.forEach((s, i) => {
+      const exists = data.holdings.some(h => h.cur === '$' && code(h.name) === s.name);
+      if (exists) return;
+      data.holdings.push({
+        id: uid(), name: s.name, cur: '$', price: s.price, shares: s.shares,
+        date: '', note: '', created: base - i   // 保持 AGQ → BABA → GOOG 的显示顺序
+      });
+      changed = true;
+    });
+
+    const hasKoru = data.trades.some(t =>
+      t.cur === '$' && code(t.name) === 'KORU' &&
+      near(t.shares, 270) && near(t.buyPrice, 7.33) && near(t.sellPrice, 9));
+    if (!hasKoru) {
+      data.trades.push({
+        id: uid(), name: 'KORU', cur: '$', shares: 270, buyPrice: 7.33, sellPrice: 9,
+        buyDate: '', sellDate: '', note: '', created: base
+      });
+      changed = true;
+    }
+
+    data.seededMomV1 = true;
+    save();
+    if (changed) setTimeout(() => toast('✅ 已载入妈妈账户的持仓记录'), 300);
+  })();
+
   const tradePL = t => (t.sellPrice - t.buyPrice) * t.shares;
   const tradePct = t => t.buyPrice > 0 ? (t.sellPrice - t.buyPrice) / t.buyPrice * 100 : 0;
 
