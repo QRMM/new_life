@@ -86,6 +86,19 @@
   .info-row b { font-size: 1.15rem; }
   .muted { color: var(--muted); }
   .note { margin-top: 6px; color: var(--muted); font-size: 0.95rem; }
+  .cp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
+  .cp-box { display: inline-flex; align-items: center; gap: 6px; font-size: 1.05rem; font-weight: 700; background: #eef6f1; border: 2px solid #bfe3cf; border-radius: 14px; padding: 6px 12px; cursor: text; }
+  .cp-cur { color: #2c6e52; }
+  .cp-input { width: 120px; font-size: 1.35rem; font-weight: 800; font-family: inherit; color: var(--text); border: none; border-bottom: 2px dashed #9ccfb5; background: transparent; padding: 2px 4px; }
+  .cp-input:focus { outline: none; border-bottom-style: solid; border-bottom-color: var(--mint); }
+  .cp-input::placeholder { color: #a9c9b8; font-size: 1rem; font-weight: 600; }
+  .cp-result { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .cp-result:empty { display: none; }
+  .cp-label { color: var(--muted); font-size: 1rem; }
+  .cp-pct { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+  .mom-badge { font-size: 1.05rem; font-weight: 800; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+  .badge-up { background: var(--up); color: #fff; box-shadow: 0 3px 10px rgba(217,68,58,.3); }
+  .badge-down { background: var(--down); color: #fff; box-shadow: 0 3px 10px rgba(46,155,99,.3); }
   .item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
   .item-side .small-btns { display: flex; gap: 8px; }
 
@@ -383,6 +396,40 @@
     return m;
   }
 
+  // ---------- 当前价格 / 涨跌比例 ----------
+  function pctHTML(h) {
+    if (!(h.currentPrice > 0) || !(h.price > 0)) return '';
+    const p = (h.currentPrice - h.price) / h.price * 100;
+    const text = (p > 0 ? '+' : '') + p.toFixed(2) + '%';
+    let badge = '';
+    if (p >= 20) badge = '<span class="mom-badge badge-up">🎉 涨超 20% · 建议止盈</span>';
+    else if (p <= -20) badge = '<span class="mom-badge badge-down">📉 跌超 20% · 可考虑补仓</span>';
+    return `<span class="cp-label">涨跌</span><b class="cp-pct ${cls(p)}">${text}</b>${badge}`;
+  }
+  function bindCurrentPrice(container) {
+    container.querySelectorAll('.cp-input').forEach(inp => {
+      let timer;
+      const commit = () => {
+        const h = data.holdings.find(x => x.id === inp.dataset.id);
+        if (!h) return;
+        const raw = inp.value.trim();
+        if (raw === '') {
+          if (!('currentPrice' in h)) return;
+          delete h.currentPrice;
+        } else {
+          const v = parseFloat(raw);
+          if (!(v > 0) || h.currentPrice === v) return;
+          h.currentPrice = v;
+        }
+        save();
+        const out = document.getElementById('pct-' + h.id);
+        if (out) out.innerHTML = pctHTML(h);
+      };
+      inp.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(commit, 500); });
+      inp.addEventListener('change', () => { clearTimeout(timer); commit(); });
+    });
+  }
+
   // ---------- 渲染 ----------
   function render() {
     // 汇总
@@ -422,6 +469,10 @@
               <span class="muted">买入日 ${esc(h.date || '-')}</span>
             </div>
             ${h.note ? `<div class="note">📝 ${esc(h.note)}</div>` : ''}
+            <div class="cp-row">
+              <label class="cp-box">当前价格 <span class="cp-cur">${h.cur}</span><input class="cp-input" type="number" step="any" min="0" inputmode="decimal" placeholder="点这里填" data-id="${h.id}" value="${h.currentPrice > 0 ? h.currentPrice : ''}"></label>
+              <span class="cp-result" id="pct-${h.id}">${pctHTML(h)}</span>
+            </div>
           </div>
           <div class="item-side">
             <button class="btn-sell" onclick="openSell('${h.id}')">卖出结算</button>
@@ -431,6 +482,7 @@
             </div>
           </div>
         </div>`).join('');
+      bindCurrentPrice(hl);
     }
 
     // 已卖出
