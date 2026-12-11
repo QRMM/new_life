@@ -53,6 +53,27 @@
   .btn-link { display: inline-block; text-decoration: none; text-align: center; white-space: nowrap; font-weight: 600; font-size: 0.9rem; padding: 8px 12px; border-radius: 11px; }
   .lnk-yahoo { background: var(--lilac); color: #5a3fa0; }
   .lnk-yahoo:hover { background: #d2c4f3; }
+  /* 提醒 & 周期 */
+  .alert-row { margin-top: 8px; }
+  .fld-alert { background: #fff6e8; }
+  .alert-cur { color: #b5701c; }
+  .alert-input { width: 84px; cursor: text !important; border-bottom: 1.5px dashed #f0c48a !important; }
+  .hit-pill { padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; border: 1.5px solid transparent; }
+  .hit-pill.hit-off { background: #f6f4ef; color: var(--muted); border-color: #e7e2d8; }
+  .hit-pill.hit-off:hover:not([disabled]) { background: #fff1dd; color: #b5701c; }
+  .hit-pill.hit-on { background: #ff8a3d; color: #fff; box-shadow: 0 3px 10px rgba(255,138,61,.35); }
+  .hit-pill[disabled] { opacity: .5; cursor: not-allowed; }
+  .e-card.is-hit { border-color: #ffc28f !important; box-shadow: 0 0 0 3px rgba(255,138,61,.12), 0 4px 16px rgba(90,80,70,.05); }
+  .tag-hit { background: #fff1e3; color: #d4661a; border: 1px solid #ffd0a8; }
+  .cyc-tag { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .cyc-short { background: #ffe3e0; color: #c4402f; }
+  .cyc-wave { background: #e0efff; color: #2d68a8; }
+  .cyc-long { background: #ddf5e9; color: #1f8a5b; }
+  .cyc-custom { background: #efe9fb; color: #6b4fb3; }
+  .plan-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+  .plan-row span { white-space: nowrap; }
+  .plan-input { flex: 1; min-width: 0; font-family: inherit; font-size: 0.9rem; color: var(--text); border: none; border-bottom: 1.5px dashed #e3dccf; background: transparent; padding: 4px 2px; }
+  .plan-input:focus { outline: none; border-bottom-color: var(--primary); }
   .lnk-xq { background: var(--sky); color: #2d5f96; }
   .lnk-xq:hover { background: #bcd6f5; }
   .btn-roll { background: var(--lemon); color: #8a6a00; border: 1.5px solid #f0dc8c; padding: 8px 12px; font-size: 0.88rem; }
@@ -239,6 +260,24 @@
       <label>核心纪要与指引笔记</label>
       <textarea id="fNote" placeholder="关注点、财报要点、指引变化……"></textarea>
     </div>
+    <div class="row2">
+      <div class="field">
+        <label>🔔 触发提醒价（可留空）</label>
+        <div style="display:flex;gap:6px">
+          <select id="fAlertCur" style="width:70px"><option value="$">$</option><option value="¥">¥</option></select>
+          <input id="fAlert" type="number" step="any" min="0" placeholder="0.00">
+        </div>
+      </div>
+      <div class="field">
+        <label>🏷 周期标签</label>
+        <input id="fCycleTag" list="cycleTagList" placeholder="如 3个月周期波段" autocomplete="off">
+        <datalist id="cycleTagList"></datalist>
+      </div>
+    </div>
+    <div class="field">
+      <label>🎯 操作计划（仓位 / 止损 / 止盈）</label>
+      <input id="fPlan" placeholder="如 500股试水，止损 $19.80，止盈 $23.50" autocomplete="off">
+    </div>
     <div class="error" id="fError"></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeMask('addMask')">取消</button>
@@ -282,6 +321,27 @@
   }
   const resultLabel = s => s.tagText || (RESULTS[s.result] || RESULTS.pending).label;
   const resultCls = s => (RESULTS[s.result] || RESULTS.pending).cls;
+
+  // ---------- 价格提醒 & 周期标签 ----------
+  const CYCLE_PRESETS = [
+    { label: '15天短平快杠杆', cls: 'cyc-short' },
+    { label: '3个月周期波段', cls: 'cyc-wave' },
+    { label: '半年至一年中长线', cls: 'cyc-long' }
+  ];
+  const cycleCls = tag => (CYCLE_PRESETS.find(p => p.label === tag) || { cls: 'cyc-custom' }).cls;
+  const isAShare = t => /^\d{6}$/.test(String(t || '').trim());
+  const defaultCur = t => isAShare(t) ? '¥' : '$';
+  const hasAlert = s => typeof s.alertPrice === 'number' && s.alertPrice > 0;
+  const fmtPrice = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  function quoteLinks(ticker) {
+    const t = String(ticker || '').trim().toUpperCase();
+    if (isAShare(t)) {
+      const sh = /^(6|9|5)/.test(t);
+      return { yahoo: `https://finance.yahoo.com/quote/${t}.${sh ? 'SS' : 'SZ'}`, xq: `https://xueqiu.com/S/${sh ? 'SH' : 'SZ'}${t}` };
+    }
+    const e = encodeURIComponent(t);
+    return { yahoo: `https://finance.yahoo.com/quote/${e}`, xq: `https://xueqiu.com/S/${e}` };
+  }
 
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -331,6 +391,38 @@
   const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(data));
   const findStock = id => data.stocks.find(s => s.id === id);
 
+  // 已核准的提醒价 / 周期配置：只应用一次（之后在页面上的修改不会被覆盖）
+  (function applyAlertConfigV1() {
+    if (data.alertConfigV1) return;
+    const CONFIG = [
+      { ticker: 'SCO', name: 'ProShares UltraShort Bloomberg Crude Oil', alias: [], cur: '$', price: 21.30, tag: '15天短平快杠杆',
+        plan: '单账户500股试水，止损 $19.80、止盈 $23.50 / $24.50，约15个交易日上限不恋战' },
+      { ticker: '000426', name: '兴业银锡', alias: ['兴业银锡'], cur: '¥', price: 21.50, tag: '3个月周期波段',
+        plan: '老仓500股成本约¥35，回踩补500股摊薄成本' },
+      { ticker: 'CRM', name: 'Salesforce', alias: [], cur: '$', price: 160.00, tag: '半年至一年中长线',
+        plan: '现有成本约$200，财报后关注企稳与低吸节奏' },
+      { ticker: 'BABA', name: '阿里巴巴', alias: [], cur: '$', price: 80.00, tag: '半年至一年中长线',
+        plan: '现有底仓成本约$87，靠近底盘区间逢低吸一点' }
+    ];
+    const base = Date.now();
+    CONFIG.forEach((c, i) => {
+      let s = data.stocks.find(x => String(x.ticker || '').trim().toUpperCase() === c.ticker ||
+        c.alias.some(a => String(x.ticker || '').includes(a) || String(x.name || '').includes(a)));
+      if (!s) {
+        s = { id: uid() + 'c' + i, ticker: c.ticker, name: c.name, date: '', session: 'AMC', result: 'pending',
+              tagText: '', note: '', cycle: 90, history: [], created: base - i };
+        data.stocks.push(s);
+      }
+      s.alertPrice = c.price;
+      s.alertCur = c.cur;
+      s.alertHit = false;
+      s.cycleTag = c.tag;
+      s.plan = c.plan;
+    });
+    data.alertConfigV1 = true;
+    save();
+  })();
+
   // ---------- 分组 ----------
   function classify(s) {
     const d = daysFromToday(s.date);
@@ -356,23 +448,36 @@
   function cardHTML(s, c) {
     const resultOpts = Object.entries(RESULTS).map(([k, v]) => `<option value="${k}" ${s.result === k ? 'selected' : ''}>${v.label}</option>`).join('');
     const sessOpts = Object.entries(SESSIONS).map(([k, v]) => `<option value="${k}" ${s.session === k ? 'selected' : ''}>${v}</option>`).join('');
-    const t = encodeURIComponent(String(s.ticker || '').trim().toUpperCase());
+    const links = quoteLinks(s.ticker);
     const cycle = s.cycle > 0 ? s.cycle : 90;
     const hist = s.history || [];
+    const cur = s.alertCur || defaultCur(s.ticker);
+    const tagOpts = ['', ...CYCLE_PRESETS.map(p => p.label)];
+    if (s.cycleTag && !tagOpts.includes(s.cycleTag)) tagOpts.push(s.cycleTag);
+    const cycleOpts = tagOpts.map(t => `<option value="${esc(t)}" ${(s.cycleTag || '') === t ? 'selected' : ''}>${t ? esc(t) : '未设置'}</option>`).join('')
+      + '<option value="__custom">＋ 自定义…</option>';
     return `
-    <div class="e-card" data-id="${s.id}">
+    <div class="e-card${s.alertHit ? ' is-hit' : ''}" data-id="${s.id}">
       <div>
         <div class="e-top">
           <span class="ticker">${esc(s.ticker)}</span>
           ${s.name ? `<span class="cname">${esc(s.name)}</span>` : ''}
           ${countdownHTML(c)}
           <span class="tag ${resultCls(s)}">${esc(resultLabel(s))}</span>
+          ${s.cycleTag ? `<span class="cyc-tag ${cycleCls(s.cycleTag)}">🏷 ${esc(s.cycleTag)}</span>` : ''}
+          ${hasAlert(s) && s.alertHit ? `<span class="tag tag-hit">🔔 已触发 ${cur}${fmtPrice(s.alertPrice)}</span>` : ''}
         </div>
         <div class="e-fields">
           <label class="fld">📆 财报日<input type="date" value="${esc(s.date || '')}" onchange="updField('${s.id}','date',this.value)"></label>
           <label class="fld">🕐<select onchange="updField('${s.id}','session',this.value)">${sessOpts}</select></label>
           <label class="fld">📈 表现<select onchange="updField('${s.id}','result',this.value)">${resultOpts}</select></label>
         </div>
+        <div class="e-fields alert-row">
+          <label class="fld fld-alert">🔔 提醒价 <b class="alert-cur">${cur}</b><input class="alert-input" type="number" step="any" min="0" placeholder="未设" value="${hasAlert(s) ? s.alertPrice : ''}" onchange="updAlert('${s.id}',this.value)"></label>
+          <button class="hit-pill ${s.alertHit ? 'hit-on' : 'hit-off'}" onclick="toggleHit('${s.id}')" ${hasAlert(s) ? '' : 'disabled title="先填写提醒价"'}>${s.alertHit ? '✅ 已触发' : '⏳ 未触发'}</button>
+          <label class="fld">🏷 周期<select onchange="updCycleTag('${s.id}',this)">${cycleOpts}</select></label>
+        </div>
+        <label class="plan-row"><span>🎯 计划</span><input class="plan-input" data-id="${s.id}" value="${esc(s.plan || '')}" placeholder="仓位 / 止损 / 止盈 / 持有周期……"></label>
         <div class="note-label"><span>📝 核心纪要与指引笔记</span><span class="saved-hint" id="sv-${s.id}">已保存 ✓</span></div>
         <textarea class="note" data-id="${s.id}" rows="2" placeholder="财报要点、指引变化、股价反应……">${esc(s.note || '')}</textarea>
         <details class="history">
@@ -388,8 +493,8 @@
       </div>
       <div class="e-side">
         <div class="links">
-          <a class="btn-link lnk-yahoo" href="https://finance.yahoo.com/quote/${t}" target="_blank" rel="noopener noreferrer">财报日 ↗</a>
-          <a class="btn-link lnk-xq" href="https://xueqiu.com/S/${t}" target="_blank" rel="noopener noreferrer">详情 ↗</a>
+          <a class="btn-link lnk-yahoo" href="${links.yahoo}" target="_blank" rel="noopener noreferrer">财报日 ↗</a>
+          <a class="btn-link lnk-xq" href="${links.xq}" target="_blank" rel="noopener noreferrer">详情 ↗</a>
         </div>
         <button class="btn-roll" onclick="rollNext('${s.id}')">⏭ 滚入下一季（+${cycle}天）</button>
         <div class="mini-row">
@@ -443,6 +548,53 @@
       ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(commit, 500); });
       ta.addEventListener('blur', () => { clearTimeout(timer); commit(); });
     });
+    document.querySelectorAll('.plan-input').forEach(inp => {
+      let timer;
+      const commit = () => {
+        const s = findStock(inp.dataset.id);
+        if (!s || (s.plan || '') === inp.value) return;
+        s.plan = inp.value; save();
+      };
+      inp.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(commit, 500); });
+      inp.addEventListener('blur', () => { clearTimeout(timer); commit(); });
+    });
+  }
+
+  // ---------- 提醒价 / 触发状态 / 周期标签 ----------
+  function updAlert(id, value) {
+    const s = findStock(id);
+    if (!s) return;
+    const raw = String(value).trim();
+    if (raw === '') {
+      delete s.alertPrice; s.alertHit = false;
+    } else {
+      const v = parseFloat(raw);
+      if (!(v > 0)) { toast('提醒价需大于 0'); render(); return; }
+      if (s.alertPrice !== v) s.alertHit = false;   // 改了提醒价，重新等待触发
+      s.alertPrice = v;
+      if (!s.alertCur) s.alertCur = defaultCur(s.ticker);
+    }
+    save(); render(); toast('🔔 提醒价已保存');
+  }
+  function toggleHit(id) {
+    const s = findStock(id);
+    if (!s || !hasAlert(s)) return;
+    s.alertHit = !s.alertHit;
+    if (s.alertHit) s.alertHitAt = fmtDate(todayDate()); else delete s.alertHitAt;
+    save(); render();
+    toast(s.alertHit ? `✅ ${s.ticker} 已标记触发` : `⏳ ${s.ticker} 恢复为未触发`);
+  }
+  function updCycleTag(id, sel) {
+    const s = findStock(id);
+    if (!s) return;
+    let v = sel.value;
+    if (v === '__custom') {
+      const input = prompt('输入自定义周期标签（如：1个月事件驱动）', s.cycleTag || '');
+      if (input === null || !input.trim()) { render(); return; }
+      v = input.trim();
+    }
+    s.cycleTag = v;
+    save(); render(); toast('🏷 周期标签已保存');
   }
 
   // ---------- 内联修改 ----------
@@ -501,6 +653,13 @@
     $('fResult').value = s ? (s.result || 'pending') : 'pending';
     $('fCycle').value = s ? (s.cycle || 90) : 90;
     $('fNote').value = s ? (s.note || '') : '';
+    $('fAlert').value = s && hasAlert(s) ? s.alertPrice : '';
+    $('fAlertCur').value = s ? (s.alertCur || defaultCur(s.ticker)) : '$';
+    $('fCycleTag').value = s ? (s.cycleTag || '') : '';
+    $('fPlan').value = s ? (s.plan || '') : '';
+    const tags = new Set(CYCLE_PRESETS.map(p => p.label));
+    data.stocks.forEach(x => { if (x.cycleTag) tags.add(x.cycleTag); });
+    $('cycleTagList').innerHTML = [...tags].map(t => `<option value="${esc(t)}"></option>`).join('');
     $('fError').textContent = '';
     openMask('addMask');
     setTimeout(() => $('fTicker').focus(), 50);
@@ -514,15 +673,26 @@
     if (dup) return $('fError').textContent = `${ticker} 已在监控列表中`;
     const rec = {
       ticker, name: $('fName').value.trim(), date: $('fDate').value || '',
-      session: $('fSession').value, result: $('fResult').value, cycle, note: $('fNote').value.trim()
+      session: $('fSession').value, result: $('fResult').value, cycle, note: $('fNote').value.trim(),
+      alertCur: $('fAlertCur').value, cycleTag: $('fCycleTag').value.trim(), plan: $('fPlan').value.trim()
+    };
+    const alertRaw = $('fAlert').value.trim();
+    const alertVal = alertRaw === '' ? null : parseFloat(alertRaw);
+    if (alertVal !== null && !(alertVal > 0)) return $('fError').textContent = '提醒价需大于 0';
+    const applyAlert = s => {
+      if (alertVal === null) { delete s.alertPrice; s.alertHit = false; }
+      else { if (s.alertPrice !== alertVal) s.alertHit = false; s.alertPrice = alertVal; }
     };
     if (editingId) {
       const s = findStock(editingId);
       if (s.result !== rec.result) s.tagText = '';
       Object.assign(s, rec);
+      applyAlert(s);
       toast('✅ 已更新');
     } else {
-      data.stocks.unshift({ id: uid(), ...rec, tagText: '', history: [], created: Date.now() });
+      const n = { id: uid(), ...rec, tagText: '', history: [], alertHit: false, created: Date.now() };
+      applyAlert(n);
+      data.stocks.unshift(n);
       toast(`✅ 已添加 ${ticker}`);
     }
     save(); render(); closeMask('addMask');
@@ -538,11 +708,13 @@
   function exportCSV() {
     const q = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const groupName = { upcoming: '即将出财报', recent: '近期已出财报', later: '后续排期' };
-    const rows = [['类型', '代码', '公司', '分组', '财报日期', '距今天数', '发布时段', '业绩表现', '纪要与指引笔记', '财季周期(天)']];
+    const rows = [['类型', '代码', '公司', '分组', '财报日期', '距今天数', '发布时段', '业绩表现', '纪要与指引笔记', '财季周期(天)', '提醒价', '触发状态', '周期标签', '操作计划']];
     data.stocks.forEach(s => {
       const c = classify(s);
       rows.push(['本季', s.ticker, s.name || '', groupName[c.group], s.date || '待定', c.days === null ? '' : c.days,
-        SESSIONS[s.session] || '', resultLabel(s), s.note || '', s.cycle || 90]);
+        SESSIONS[s.session] || '', resultLabel(s), s.note || '', s.cycle || 90,
+        hasAlert(s) ? (s.alertCur || defaultCur(s.ticker)) + fmtPrice(s.alertPrice) : '',
+        hasAlert(s) ? (s.alertHit ? '已触发' : '未触发') : '', s.cycleTag || '', s.plan || '']);
     });
     data.stocks.forEach(s => (s.history || []).forEach(h => rows.push([
       '历史复盘', s.ticker, s.name || '', '', h.date || '', '', SESSIONS[h.session] || '',

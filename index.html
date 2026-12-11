@@ -284,6 +284,13 @@
         }
 
         .plan-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .plan-content { min-width: 0; margin-right: 12px; }
+        .plan-progress { display: flex; align-items: center; gap: 10px; margin: 7px 6px 0; }
+        .plan-progress-bar { flex: 1; max-width: 320px; height: 7px; border-radius: 999px; background: rgba(148, 163, 184, .18); overflow: hidden; }
+        .plan-progress-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a5d8ff, #8ee3c8); transition: width .4s ease; }
+        .plan-progress-label { flex-shrink: 0; font-size: 12px; font-weight: 600; color: #64748b; white-space: nowrap; }
+        .plan-progress.is-full .plan-progress-bar span { background: linear-gradient(90deg, #4ade80, #22c55e); }
+        .plan-progress.is-full .plan-progress-label { color: #16a34a; }
         .plan-detail-btn { border: 1px solid rgba(99, 102, 241, .16); border-radius: 9px; padding: 7px 11px; margin-left: auto; color: #64748b; background: rgba(255,255,255,.58); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all .2s; }
         .plan-detail-btn:hover { color: #4f46e5; background: #eef2ff; border-color: #c7d2fe; }
 
@@ -405,6 +412,14 @@
         .book-name:focus { background: #f8fafc; box-shadow: inset 0 -1px #a5b4fc; }
         .book-status { display: inline-flex; align-items: center; gap: 4px; color: #64748b; font-size: 11px; white-space: nowrap; }
         .book-status input { accent-color: #8b5cf6; }
+        .status-pill { margin-right: 6px; padding: 4px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid transparent; transition: background .2s, color .2s, transform .08s; }
+        .status-pill:active { transform: scale(.95); }
+        .status-pill.status-todo { color: #94a3b8; background: #f8fafc; border-color: #e2e8f0; }
+        .status-pill.status-todo:hover { color: #64748b; background: #f1f5f9; }
+        .status-pill.status-reading { color: #6d28d9; background: #f3e8ff; border-color: #ddd6fe; }
+        .status-pill.status-reading:hover { background: #ede4ff; }
+        .status-pill.status-done { color: #047857; background: #dcfce7; border-color: #bbf7d0; }
+        .status-pill.status-done:hover { background: #cdf7dc; }
         .book-form { display: flex; gap: 8px; margin-bottom: 12px; }
         .book-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #ddd6fe; border-radius: 10px; font: inherit; }
         .book-form button { border: 0; border-radius: 10px; padding: 9px 16px; color: white; background: #8b5cf6; cursor: pointer; }
@@ -594,9 +609,13 @@
             const plans = getStoredPlans();
             const list = document.getElementById('planList');
             list.innerHTML = '';
+            let autoCompleted = false;
 
             plans.forEach((plan, index) => {
                 plan.books = Array.isArray(plan.books) ? plan.books : [];
+                const progress = getPlanProgress(plan);
+                // 达标时自动勾选完成（只把 completed 置为 true，其余数据不动）
+                if (progress && progress.full && !plan.completed) { plan.completed = true; autoCompleted = true; }
                 const item = document.createElement('div');
                 item.className = `plan-item`;
 
@@ -604,12 +623,33 @@
                     <input type="checkbox" ${plan.completed ? 'checked' : ''} onchange="toggleComplete(${index}, event)">
                     <div class="plan-content">
                         <div class="plan-title" contenteditable="true" onblur="updatePlanText(${index}, this, event)" onclick="event.stopPropagation()">${escapeHtml(plan.text)}</div>
+                        ${progress ? `<div class="plan-progress${progress.full ? ' is-full' : ''}"><div class="plan-progress-bar"><span style="width:${progress.pct}%"></span></div><span class="plan-progress-label">${progress.done} / ${progress.total} ${escapeHtml(progress.unit)} · ${progress.pct}%</span></div>` : ''}
                     </div>
                     <button class="plan-detail-btn" onclick="event.stopPropagation(); openDetail(${index})">详情 ›</button>
                     <button class="delete-btn" onclick="deletePlan(${index}, event)">×</button>
                 `;
                 list.appendChild(item);
             });
+            if (autoCompleted) savePlans(plans);
+        }
+
+        // 目标进度：仅针对有书单明细的目标（股票类目标没有完成状态，不显示）
+        function getPlanProgress(plan) {
+            const books = Array.isArray(plan.books) ? plan.books : [];
+            if (!books.length || isStockPlan(plan)) return null;
+            const done = books.filter(book => normalizeBookStatus(book) === 'done').length;
+            const text = String(plan.text || '');
+            let total = 0, unit = '本';
+            // 优先取“数字 + 量词”，如“30 本”，避免把“2026年”当成目标数
+            const m = text.match(/(\d+)\s*(本|部|篇|个|项|次|件|门|场|首|章|课)/);
+            if (m) { total = parseInt(m[1], 10); unit = m[2]; }
+            else {
+                const nums = (text.match(/\d+/g) || []).filter(n => !/^(19|20)\d{2}$/.test(n));
+                if (nums.length) total = parseInt(nums[nums.length - 1], 10);
+            }
+            if (!(total > 0)) total = books.length;
+            const pct = Math.min(100, Math.round(done / total * 100));
+            return { done, total, unit, pct, full: done >= total };
         }
 
         // 添加新目标
@@ -830,10 +870,8 @@
             books.forEach((book, index) => {
                 book.status = normalizeBookStatus(book);
                 const row = makeDraggableEntry(index, 'book');
-                const isFinished = book.status === 'done';
-                row.innerHTML = `<div class="book-main"><span class="drag-handle" draggable="false" title="拖动排序">⋮⋮</span><span class="book-number">${index + 1}</span><div class="book-name" contenteditable="true" onblur="renameBook(${index},this)">${escapeHtml(book.name || '')}</div>${isFinished?'<span class="finished-badge">已读完</span>':''}
-                    ${[['reading','正在读'],['done','已读完']].map(([key,label]) => `<span class="book-status"><input type="checkbox" ${book.status===key?'checked':''} onchange="setBookStatus(${index},'${key}',this.checked,event)"><span>${label}</span></span>`).join('')}
-                    </div><div class="book-actions"><button class="move-btn" onclick="moveBook(${index},-1)" ${index===0?'disabled':''} aria-label="上移">↑</button><button class="move-btn" onclick="moveBook(${index},1)" ${index===books.length-1?'disabled':''} aria-label="下移">↓</button><button class="delete-btn" aria-label="删除书籍" onclick="deleteBook(${index})">×</button></div>
+                row.innerHTML = `<div class="book-main"><span class="drag-handle" draggable="false" title="拖动排序">⋮⋮</span><span class="book-number">${index + 1}</span><div class="book-name" contenteditable="true" onblur="renameBook(${index},this)">${escapeHtml(book.name || '')}</div>
+                    </div><div class="book-actions"><button class="status-pill status-${book.status || 'todo'}" onclick="cycleBookStatus(${index},event)" title="点击切换：未读 → 正在读 → 已读完">${BOOK_STATUS_LABEL[book.status] || BOOK_STATUS_LABEL['']}</button><button class="move-btn" onclick="moveBook(${index},-1)" ${index===0?'disabled':''} aria-label="上移">↑</button><button class="move-btn" onclick="moveBook(${index},1)" ${index===books.length-1?'disabled':''} aria-label="下移">↓</button><button class="delete-btn" aria-label="删除书籍" onclick="deleteBook(${index})">×</button></div>
                     <input class="book-summary" type="text" value="${escapeHtml(book.summary || '')}" oninput="saveBookSummary(${index},this.value)">`;
                 list.appendChild(row);
             });
@@ -864,6 +902,17 @@
             plan.books = plan.books || []; mutator(plan.books); savePlans(plans); renderBooks(plan.books); loadPlans();
         }
         function renameBook(index, el) { const name = el.textContent.trim(); if (name) updateBooks(books => books[index].name = name); else { const p=getStoredPlans()[currentActiveIndex]; el.textContent=p.books[index].name; } }
+        // 状态胶囊：未读('') → 正在读('reading') → 已读完('done') → 未读，沿用原有 status 取值，旧数据无需迁移
+        const BOOK_STATUS_LABEL = { '': '○ 未读', reading: '📖 正在读', done: '✓ 已读完' };
+        const BOOK_STATUS_NEXT = { '': 'reading', reading: 'done', done: '' };
+        function cycleBookStatus(index, event) {
+            if (event) event.stopPropagation();
+            updateBooks(books => {
+                const book = books[index];
+                if (!book) return;
+                book.status = BOOK_STATUS_NEXT[normalizeBookStatus(book)];
+            });
+        }
         function setBookStatus(index, key, checked, event) {
             if (event) event.stopPropagation();
             updateBooks(books => {
