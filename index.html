@@ -351,6 +351,33 @@
         .detail-title-box { text-align: center; flex: 1; min-width: 0; }
         .detail-title-box h2 { display: inline-block; max-width: 100%; font-size: 27px; line-height: 1.25; font-weight: 800; letter-spacing: .2px; color: #0f3344; padding: 0 2px 7px; border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, #7dd3c7, #7dd3fc, #c4b5fd) 1; }
         .reading-progress { margin-top: 6px; color: #64808c; font-size: 12px; font-weight: 600; }
+        .plan-ext-link { flex-shrink: 0; margin-left: auto; margin-right: 8px; padding: 7px 11px; border: 1px solid #c9e3f6; border-radius: 9px; color: #2f6f99; background: rgba(240, 249, 255, .8); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all .2s; }
+        .plan-ext-link:hover { color: #1d5a85; background: #e0f2fe; border-color: #a8d4f2; }
+        .plan-ext-link + .plan-detail-btn { margin-left: 0; }
+        .detail-ext-link { display: inline-flex; align-items: center; margin-top: 10px; padding: 6px 14px; border: 1px solid #c9e3f6; border-radius: 999px; color: #2f6f99; background: linear-gradient(135deg, #f0f9ff, #ecfdf5); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .detail-ext-link:hover { background: #e0f2fe; }
+        .manual-count { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; color: #64748b; font-size: 12.5px; }
+        .manual-count input { width: 72px; padding: 5px 8px; border: 1px solid #ddd6fe; border-radius: 8px; font: inherit; }
+        .manual-hint { color: #94a3b8; font-size: 11.5px; }
+        .pr-num-link { flex-shrink: 0; padding: 2px 8px; border-radius: 8px; color: #2f6f99; background: #f0f9ff; border: 1px solid #c9e3f6; font-size: 11.5px; text-decoration: none; white-space: nowrap; }
+        .pr-num-link:hover { background: #e0f2fe; }
+        .plan-sync-btn { flex-shrink: 0; margin-right: 8px; padding: 6px 9px; border: 1px solid #c9e3f6; border-radius: 9px; background: rgba(240, 249, 255, .8); font-size: 13px; cursor: pointer; white-space: nowrap; }
+        .plan-sync-btn:hover { background: #e0f2fe; }
+        .detail-sync-btn { display: inline-flex; align-items: center; margin: 10px 0 0 8px; padding: 6px 14px; border: 1px solid #bbf7d0; border-radius: 999px; color: #15803d; background: #f0fdf4; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .detail-sync-btn:hover { background: #dcfce7; }
+        .is-syncing { opacity: .55; pointer-events: none; }
+        .plan-sync-btn.is-syncing, .detail-sync-btn.is-syncing { animation: prPulse 1s ease-in-out infinite; }
+        @keyframes prPulse { 50% { opacity: .3; } }
+        .pr-sync-status { margin-top: 6px; color: #94a3b8; font-size: 11.5px; }
+        .pr-state { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .pr-state.pr-merged { color: #6d28d9; background: #ede9fe; border: 1px solid #ddd6fe; }
+        .pr-state.pr-closed { color: #b91c1c; background: #fee2e2; border: 1px solid #fecaca; }
+        .pr-state.pr-open { color: #15803d; background: #dcfce7; border: 1px solid #bbf7d0; }
+        .count-toggle { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; padding: 3px 9px; border: 1px solid #e2e8f0; border-radius: 999px; color: #64748b; background: #f8fafc; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+        .count-toggle input { accent-color: #8b5cf6; margin: 0; }
+        .count-toggle.is-locked { border-color: #fde68a; background: #fffbeb; color: #a16207; }
+        .pr-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(16px); max-width: 90vw; background: #334155; color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 13px; opacity: 0; transition: all .3s; pointer-events: none; z-index: 300; }
+        .pr-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         .book-marquee { display: none; overflow: hidden; margin: 8px 0 22px; padding: 9px 0; border-radius: 999px; background: rgba(240, 253, 250, .72); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
         .book-marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
@@ -433,6 +460,61 @@
         .move-btn:disabled { opacity: .35; cursor: default; }
         .finished-badge { display: inline-block; padding: 2px 7px; border-radius: 10px; color: #477566; background: #e8f5ee; font-size: 10px; font-weight: 600; white-space: nowrap; }
 
+        /* 股票跨周期策略总纲 & 筛选 & 丰富卡片 */
+        .stock-manifesto { display: none; margin: 0 0 18px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, rgba(248, 250, 255, .92), rgba(240, 253, 250, .86)); border: 1px solid #e2eaf4; box-shadow: 0 4px 16px rgba(100, 116, 139, .06); }
+        .manifesto-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .manifesto-title { font-size: 15px; font-weight: 800; color: #1e293b; letter-spacing: .2px; }
+        .manifesto-toggle { padding: 5px 12px; border: 1px solid #dbe4f0; border-radius: 999px; background: rgba(255,255,255,.85); color: #475569; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all .2s; }
+        .manifesto-toggle:hover { background: #eef2ff; color: #4f46e5; border-color: #c7d2fe; }
+        .manifesto-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+        .stock-manifesto.is-collapsed .manifesto-grid { display: none; }
+        .tier-card { border-radius: 14px; padding: 13px 14px; border: 1px solid transparent; transition: transform .18s ease, box-shadow .18s ease; }
+        .tier-card:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(100, 116, 139, .09); }
+        .tier-card.tier-long { background: linear-gradient(135deg, #eef6ff, #eef2ff); border-color: #cfe0fc; }
+        .tier-card.tier-mid { background: linear-gradient(135deg, #f5f0ff, #fff8e6); border-color: #e4d8fb; }
+        .tier-card.tier-cross { background: linear-gradient(135deg, #ecfdf5, #e6faf8); border-color: #baeede; }
+        .tier-card.tier-pulse { background: linear-gradient(135deg, #fff3ed, #fffbeb); border-color: #fbd9c2; }
+        .tier-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+        .tier-name { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+        .tier-period { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.78); color: #475569; white-space: nowrap; }
+        .tier-tickers { font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .tier-rule { font-size: 12px; line-height: 1.55; color: #475569; margin: 0; }
+
+        .stock-filter-bar { display: none; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+        .filter-pill { padding: 6px 13px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #475569; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all .18s; }
+        .filter-pill:hover { border-color: #c7d2fe; background: #f8faff; color: #4338ca; }
+        .filter-pill.is-active { background: #6366f1; color: #fff; border-color: #6366f1; box-shadow: 0 3px 10px rgba(99, 102, 241, .25); }
+        .stock-sync-btn { display: none; border: 1px solid #c7d2fe; border-radius: 10px; padding: 9px 13px; color: #4338ca; background: #eef2ff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all .2s; }
+        .stock-sync-btn:hover { background: #e0e7ff; }
+
+        .stock-cycle-badge { padding: 3px 9px; border-radius: 999px; font: inherit; font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; border: 1px solid transparent; transition: transform .08s, filter .15s; }
+        .stock-cycle-badge:active { transform: scale(.96); }
+        .stock-cycle-badge.cyc-long { background: #e8f1ff; color: #2b54a8; border-color: #c8ddfd; }
+        .stock-cycle-badge.cyc-mid { background: #f3ebff; color: #6d3fb3; border-color: #dfd0fa; }
+        .stock-cycle-badge.cyc-cross { background: #dff9f0; color: #0f766e; border-color: #b4eedb; }
+        .stock-cycle-badge.cyc-pulse { background: #ffefe5; color: #c2410c; border-color: #fcd2b8; }
+        .stock-cycle-badge.cyc-none { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+
+        .stock-meta-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 4px 0 6px; }
+        .stock-alert-wrap { flex: 1; min-width: 220px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; background: #fff9ed; border: 1px solid #fae5be; font-size: 12px; color: #9a6518; }
+        .stock-alert-wrap span { white-space: nowrap; font-weight: 700; }
+        .stock-alert-input { flex: 1; min-width: 120px; border: 0; outline: none; background: transparent; color: #1e293b; font: inherit; font-size: 12.5px; font-weight: 600; padding: 2px 0; }
+        .stock-alert-input::placeholder { color: #c4a775; font-weight: 400; }
+        .stock-status-pill { padding: 4px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid transparent; transition: transform .08s, background .2s; }
+        .stock-status-pill:active { transform: scale(.96); }
+        .stock-status-pill.st-pending { background: #f8fafc; color: #475569; border-color: #dbe4f0; }
+        .stock-status-pill.st-pending:hover { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+        .stock-status-pill.st-triggered { background: #fff1e6; color: #c2410c; border-color: #fdba74; }
+        .stock-status-pill.st-triggered:hover { background: #ffedd5; }
+        .stock-status-pill.st-done { background: #dcfce7; color: #047857; border-color: #86efac; }
+        .stock-status-pill.st-done:hover { background: #bbf7d0; }
+        .stock-empty-filter { text-align: center; color: #94a3b8; font-size: 13px; padding: 20px 10px; border: 1.5px dashed #e2e8f0; border-radius: 12px; }
+
+        @media (max-width: 680px) {
+            .manifesto-grid { grid-template-columns: 1fr; }
+            .book-form { flex-wrap: wrap; }
+        }
+
         .footer {
             text-align: center;
             font-size: 13px;
@@ -484,6 +566,9 @@
                 <div class="detail-title-box">
                     <h2 id="currentDetailTitle">目标详情</h2>
                     <div class="reading-progress" id="readingProgress"></div>
+                    <a class="detail-ext-link" id="detailExtLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none">前往 GitHub PR 列表 ↗</a>
+                    <button class="detail-sync-btn" id="prSyncBtn" onclick="syncGithubPRs(currentActiveIndex)" style="display:none">🔄 同步 GitHub PR</button>
+                    <div class="pr-sync-status" id="prSyncStatus"></div>
                 </div>
                 <div style="width: 70px;"></div>
             </div>
@@ -492,15 +577,48 @@
                 <div class="book-marquee-track" id="bookMarqueeTrack"></div>
             </div>
 
+            <section class="stock-manifesto" id="stockManifesto" aria-label="跨周期投资策略总纲">
+                <div class="manifesto-head">
+                    <span class="manifesto-title">🧭 跨周期投资策略总纲（四层资产分工）</span>
+                    <button class="manifesto-toggle" id="manifestoToggle" type="button" onclick="toggleStockManifesto()">收起总纲 ▴</button>
+                </div>
+                <div class="manifesto-grid">
+                    <div class="tier-card tier-long">
+                        <div class="tier-head"><span class="tier-name">🛡️ 长线压舱石</span><span class="tier-period">周期：半年–1年以上</span></div>
+                        <div class="tier-tickers">标的：谷歌 / GOOG · BABA · CRM</div>
+                        <p class="tier-rule">核心底仓长期持有；仅在预设回踩位分批加仓拉低均价，拿长周期估值修复与 AI 商业化兑现。</p>
+                    </div>
+                    <div class="tier-card tier-mid">
+                        <div class="tier-head"><span class="tier-name">⏳ 短中期主力波段</span><span class="tier-period">周期：~3个月</span></div>
+                        <div class="tier-tickers">标的：兴业银锡</div>
+                        <p class="tier-rule">控制批数不无限加仓（1,000 股封顶）；反弹至目标区间先止盈新补 500 股做滚动降本，严守下方硬防守线。</p>
+                    </div>
+                    <div class="tier-card tier-cross">
+                        <div class="tier-head"><span class="tier-name">🌊 跨年顺风主升仓</span><span class="tier-period">周期：跨年波段</span></div>
+                        <div class="tier-tickers">标的：AGQ</div>
+                        <p class="tier-rule">宏观与均线逆风阶段绝不左侧加仓；等 2027 年美联储停止加息/降息 + 突破均线多头后再右侧果断买入，老仓不占新增预算。</p>
+                    </div>
+                    <div class="tier-card tier-pulse">
+                        <div class="tier-head"><span class="tier-name">⚡ 短期脉冲战术单</span><span class="tier-period">周期：10–15天及尾仓</span></div>
+                        <div class="tier-tickers">标的：SCO · KORU</div>
+                        <p class="tier-rule">不追半山腰；等低吸触发区企稳或挂限价单等脉冲反弹落袋，严格执行快进快出与硬止损。</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="stock-filter-bar" id="stockFilterBar" role="tablist" aria-label="按周期筛选股票"></div>
+
             <div class="detail-section">
                 <label id="entrySectionTitle">📚 书单与阅读状态</label>
-                <div class="book-form"><input id="bookInput" type="text" placeholder="输入书名，按回车或点击添加" onkeydown="if(event.key==='Enter'){event.preventDefault();addCurrentEntry();}"><button id="addEntryButton" onclick="addCurrentEntry()">添加书籍</button></div>
+                <div class="book-form"><input id="bookInput" type="text" placeholder="输入书名，按回车或点击添加" onkeydown="if(event.key==='Enter'){event.preventDefault();addCurrentEntry();}"><button id="addEntryButton" onclick="addCurrentEntry()">添加书籍</button><button class="stock-sync-btn" id="stockSyncPresetBtn" type="button" onclick="syncStockStrategyPresets()">🔄 同步最新策略预设</button></div>
+                <div class="manual-count" id="manualCountRow" style="display:none">暂未逐条录入时，可手动填写已合并数量：<input id="manualCountInput" type="number" min="0" step="1" placeholder="0" onchange="saveManualCount(this.value)"><span class="manual-hint">（已录入 PR 记录时以记录为准）</span></div>
                 <button class="book-list-toggle" id="bookListToggle" onclick="toggleBookList()" aria-expanded="false"><span id="bookListToggleText">展开完整书单明细（共 0 本）</span><span aria-hidden="true">⌄</span></button>
                 <div class="book-list is-collapsed" id="bookList"></div>
             </div>
 
         </div>
 
+        <div class="pr-toast" id="prToast"></div>
         <div class="footer">
             Keep going, you've got this! 🚀
         </div>
@@ -625,6 +743,8 @@
                         <div class="plan-title" contenteditable="true" onblur="updatePlanText(${index}, this, event)" onclick="event.stopPropagation()">${escapeHtml(plan.text)}</div>
                         ${progress ? `<div class="plan-progress${progress.full ? ' is-full' : ''}"><div class="plan-progress-bar"><span style="width:${progress.pct}%"></span></div><span class="plan-progress-label">${progress.done} / ${progress.total} ${escapeHtml(progress.unit)} · ${progress.pct}%</span></div>` : ''}
                     </div>
+                    ${getExternalUrl(plan) ? `<a class="plan-ext-link" href="${escapeHtml(getExternalUrl(plan))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${/github\.com/i.test(getExternalUrl(plan)) ? 'GitHub PRs' : '链接'} ↗</a>` : ''}
+                    ${isPrPlan(plan) && !isStockPlan(plan) ? `<button class="plan-sync-btn" title="同步 GitHub PR" onclick="event.stopPropagation(); syncGithubPRs(${index})">🔄</button>` : ''}
                     <button class="plan-detail-btn" onclick="event.stopPropagation(); openDetail(${index})">详情 ›</button>
                     <button class="delete-btn" onclick="deletePlan(${index}, event)">×</button>
                 `;
@@ -633,14 +753,20 @@
             if (autoCompleted) savePlans(plans);
         }
 
-        // 目标进度：仅针对有书单明细的目标（股票类目标没有完成状态，不显示）
+        // 目标进度：书单 / PR 等有明细的目标；股票类目标没有完成状态，不显示
         function getPlanProgress(plan) {
+            if (isStockPlan(plan)) return null;
             const books = Array.isArray(plan.books) ? plan.books : [];
-            if (!books.length || isStockPlan(plan)) return null;
-            const done = books.filter(book => normalizeBookStatus(book) === 'done').length;
+            const prMode = isPrPlan(plan);
+            const manual = Number(plan.manualCount);
+            let done;
+            if (books.length) done = books.filter(book => normalizeBookStatus(book) === 'done').length;
+            else if (manual > 0) done = Math.floor(manual);          // 尚未逐条录入时兼容手动计数
+            else if (prMode) done = 0;
+            else return null;
             const text = String(plan.text || '');
-            let total = 0, unit = '本';
-            // 优先取“数字 + 量词”，如“30 本”，避免把“2026年”当成目标数
+            let total = 0, unit = prMode ? '个' : '本';
+            // 优先取“数字 + 量词”，如“30 本”“16个”，避免把“2026年”当成目标数
             const m = text.match(/(\d+)\s*(本|部|篇|个|项|次|件|门|场|首|章|课)/);
             if (m) { total = parseInt(m[1], 10); unit = m[2]; }
             else {
@@ -648,8 +774,38 @@
                 if (nums.length) total = parseInt(nums[nums.length - 1], 10);
             }
             if (!(total > 0)) total = books.length;
+            if (!(total > 0)) return null;
             const pct = Math.min(100, Math.round(done / total * 100));
             return { done, total, unit, pct, full: done >= total };
+        }
+
+        // vLLM PR 目标：标题含 vLLM；也支持在目标上配置可选外链 externalUrl
+        const VLLM_PR_URL = 'https://github.com/vllm-project/vllm/pulls/QRMM';
+        function isPrPlan(plan) { return /vllm/i.test(plan?.text || ''); }
+        function getExternalUrl(plan) {
+            const u = String(plan?.externalUrl || '').trim();
+            if (/^https?:\/\//i.test(u)) return u;
+            return isPrPlan(plan) ? VLLM_PR_URL : '';
+        }
+        function isCurrentPrPlan() { return currentActiveIndex !== null && isPrPlan(getStoredPlans()[currentActiveIndex]); }
+        function saveManualCount(value) {
+            if (currentActiveIndex === null) return;
+            const plans = getStoredPlans(), plan = plans[currentActiveIndex];
+            const v = parseInt(value, 10);
+            if (value === '' || !(v >= 0)) delete plan.manualCount; else plan.manualCount = v;
+            savePlans(plans); renderCurrentEntries(); loadPlans();
+        }
+        // PR 编号直达链接：记录名中的 #12345
+        function prLinkHtml(book) {
+            const name = typeof book === 'string' ? book : (book?.name || '');
+            const num = (typeof book === 'object' && book?.prNumber) || (String(name).match(/#(\d{2,7})/) || [])[1];
+            if (!num) return '';
+            const url = (typeof book === 'object' && /^https:\/\/github\.com\//.test(book?.prUrl || '')) ? book.prUrl : `https://github.com/vllm-project/vllm/pull/${num}`;
+            return `<a class="pr-num-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="在 GitHub 打开 PR #${num}">#${num} ↗</a>`;
+        }
+        function legacyPrLinkHtml(name) {
+            const m = String(name || '').match(/#(\d{2,7})/);
+            return m ? `<a class="pr-num-link" href="https://github.com/vllm-project/vllm/pull/${m[1]}" target="_blank" rel="noopener noreferrer" title="打开 PR #${m[1]}">#${m[1]} ↗</a>` : '';
         }
 
         // 添加新目标
@@ -709,24 +865,187 @@
             const plans = getStoredPlans();
             const plan = plans[index];
             const stockMode = isStockPlan(plan);
+            const prMode = !stockMode && isPrPlan(plan);
             if (stockMode) {
+                isBookListExpanded = true;
+                activeStockFilter = 'all';
                 plan.stocks = Array.isArray(plan.stocks) ? plan.stocks : [];
-                if (!plan.stocks.some(stock => (stock.name || '').trim().toUpperCase() === 'KORU')) {
-                    plan.stocks.push({ name: 'KORU', strategy: '波动性很大，不能长期拿，赚了马上要走' });
+                // 仅在股票列表为空时首次初始化 7 条策略预设，绝不覆盖已有数据
+                if (!plan.stocks.length) {
+                    plan.stocks = STOCK_STRATEGY_PRESETS.map(p => ({ ...p }));
+                    savePlans(plans);
                 }
-                savePlans(plans);
             }
+
+            document.getElementById('stockManifesto').style.display = stockMode ? 'block' : 'none';
+            document.getElementById('stockFilterBar').style.display = stockMode ? 'flex' : 'none';
+            document.getElementById('stockSyncPresetBtn').style.display = stockMode ? 'inline-flex' : 'none';
+            if (stockMode) applyStockManifestoState();
 
             document.getElementById('currentDetailTitle').textContent = plan.text;
             document.getElementById('bookInput').value = '';
-            document.getElementById('entrySectionTitle').textContent = stockMode ? '📈 股票与投资策略' : '📚 书单与阅读状态';
-            document.getElementById('bookInput').placeholder = stockMode ? '输入股票名称或代码（如 KORU），按回车或点击添加' : '输入书名，按回车或点击添加';
-            document.getElementById('addEntryButton').textContent = stockMode ? '添加股票' : '添加书籍';
+            document.getElementById('entrySectionTitle').textContent = stockMode ? '📈 股票与投资策略' : prMode ? '🔀 已合并 PR 记录' : '📚 书单与阅读状态';
+            document.getElementById('bookInput').placeholder = stockMode ? '输入股票名称或代码（如 KORU），按回车或点击添加' : prMode ? '输入 PR 编号与说明（如 #12345 修复 xxx），按回车添加' : '输入书名，按回车或点击添加';
+            document.getElementById('addEntryButton').textContent = stockMode ? '添加股票' : prMode ? '添加 PR' : '添加书籍';
+            const extUrl = stockMode ? '' : getExternalUrl(plan);
+            const extLink = document.getElementById('detailExtLink');
+            extLink.style.display = extUrl ? 'inline-flex' : 'none';
+            if (extUrl) {
+                extLink.href = extUrl;
+                extLink.textContent = /github\.com/i.test(extUrl) ? '前往 GitHub PR 列表 ↗' : '前往外部链接 ↗';
+            }
+            document.getElementById('manualCountRow').style.display = prMode ? 'flex' : 'none';
+            document.getElementById('prSyncBtn').style.display = prMode ? 'inline-flex' : 'none';
+            document.getElementById('prSyncStatus').textContent = prMode ? syncStatusText(plan) : '';
+            document.getElementById('manualCountInput').value = Number(plan.manualCount) > 0 ? plan.manualCount : '';
             renderCurrentEntries();
 
             document.getElementById('homeView').style.display = 'none';
             document.getElementById('detailView').style.display = 'flex';
+            // 进入 vLLM 详情时，距上次同步超过 30 分钟则自动静默同步一次
+            if (prMode && (!plan.prSyncAt || Date.now() - Date.parse(plan.prSyncAt) > 30 * 60 * 1000)) {
+                syncGithubPRs(index, { silent: true });
+            }
         }
+
+        // ================= GitHub PR 自动同步 =================
+        const PLANS_KEY = 'my_2027_plans_v2';
+        const GH_SEARCH_URL = 'https://api.github.com/search/issues?q=is:pr+author:QRMM+repo:vllm-project/vllm&per_page=100';
+        const PR_STATE_LABEL = { merged: 'Merged', closed: 'Closed', open: 'Open' };
+        let prSyncing = false;
+
+        function prStateOf(item) {
+            if (item.pull_request && item.pull_request.merged_at) return 'merged';
+            return item.state === 'closed' ? 'closed' : 'open';
+        }
+        // 状态 → 是否计入：Merged 计入（done），Open 记为 Review 中，Closed 不计入
+        function autoStatusOf(state) { return state === 'merged' ? 'done' : state === 'open' ? 'reading' : ''; }
+        function prNumberOf(book) {
+            if (book.prNumber) return Number(book.prNumber);
+            const m = String(book.name || '').match(/#(\d{2,7})/);
+            return m ? Number(m[1]) : null;
+        }
+        function syncStatusText(plan) {
+            if (!plan || !plan.prSyncAt) return '尚未与 GitHub 同步';
+            const d = new Date(plan.prSyncAt);
+            const pad = n => String(n).padStart(2, '0');
+            return `上次同步：${d.getMonth() + 1}-${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+        function showPrToast(msg) {
+            const t = document.getElementById('prToast');
+            t.textContent = msg; t.classList.add('show');
+            clearTimeout(showPrToast._t); showPrToast._t = setTimeout(() => t.classList.remove('show'), 3200);
+        }
+        function setSyncStatus(msg) {
+            const el = document.getElementById('prSyncStatus');
+            if (el) el.textContent = msg;
+        }
+
+        async function fetchAllQrmmPRs() {
+            const items = [];
+            for (let page = 1; page <= 10; page++) {
+                let res;
+                try {
+                    res = await fetch(`${GH_SEARCH_URL}&page=${page}`, { headers: { Accept: 'application/vnd.github+json' } });
+                } catch (e) {
+                    throw { kind: 'network' };
+                }
+                if (!res.ok) {
+                    throw { kind: 'http', status: res.status, reset: res.headers.get('X-RateLimit-Reset'), remaining: res.headers.get('X-RateLimit-Remaining') };
+                }
+                const json = await res.json();
+                const batch = Array.isArray(json.items) ? json.items : [];
+                items.push(...batch);
+                if (batch.length < 100 || items.length >= (json.total_count || 0)) break;
+            }
+            return items;
+        }
+
+        function friendlySyncError(err) {
+            if (!err || err.kind === 'network') return '网络不可用或处于离线状态，已保留本地记录，稍后再试';
+            if (err.status === 403 || err.status === 429) {
+                const mins = err.reset ? Math.max(1, Math.ceil((Number(err.reset) * 1000 - Date.now()) / 60000)) : null;
+                return `GitHub API 访问受限（未登录搜索每分钟约 10 次）${mins ? `，约 ${mins} 分钟后可重试` : '，请稍后再试'}；本地记录已保留`;
+            }
+            if (err.status === 422) return 'GitHub 无法解析查询（用户名或仓库可能有误），本地记录已保留';
+            return `GitHub 返回异常（${err.status}），本地记录已保留`;
+        }
+
+        // 只增补 / 更新 PR 字段，绝不删除已有记录；用户手动改过“是否计入”的条目保留其选择
+        function mergePRsIntoPlan(plan, items) {
+            plan.books = Array.isArray(plan.books) ? plan.books : [];
+            const byNum = new Map();
+            plan.books.forEach(b => { const n = prNumberOf(b); if (n) byNum.set(n, b); });
+            const added = [];
+            let updated = 0;
+            [...items].sort((a, b) => b.number - a.number).forEach(it => {
+                const state = prStateOf(it);
+                const fields = { prNumber: it.number, prUrl: it.html_url, prTitle: it.title || '', prState: state };
+                const existing = byNum.get(it.number);
+                if (existing) {
+                    Object.assign(existing, fields);
+                    if (!existing.countLocked) existing.status = autoStatusOf(state);
+                    updated++;
+                } else {
+                    added.push({ name: `#${it.number} ${it.title || ''}`.trim(), status: autoStatusOf(state), summary: '', ...fields });
+                }
+            });
+            plan.books.unshift(...added);
+            return { added: added.length, updated };
+        }
+
+        async function syncGithubPRs(index, opts = {}) {
+            if (prSyncing) return;
+            const startPlans = getStoredPlans();
+            const startPlan = startPlans[index];
+            if (!startPlan || !isPrPlan(startPlan)) return;
+            const key = startPlan.id ?? startPlan.text;
+            prSyncing = true;
+            document.querySelectorAll('.plan-sync-btn, #prSyncBtn').forEach(b => b.classList.add('is-syncing'));
+            setSyncStatus('正在同步 GitHub PR…');
+            try {
+                const items = await fetchAllQrmmPRs();
+                // 写入前确认本地数据可正常解析，避免异常情况下覆盖原有数据
+                try { JSON.parse(localStorage.getItem(PLANS_KEY) || '[]'); }
+                catch (e) { throw { kind: 'local' }; }
+                const plans = getStoredPlans();
+                const plan = plans.find(p => (p.id ?? p.text) === key);
+                if (!plan) throw { kind: 'gone' };
+                const r = mergePRsIntoPlan(plan, items);
+                plan.prSyncAt = new Date().toISOString();
+                savePlans(plans);
+                const merged = items.filter(it => prStateOf(it) === 'merged').length;
+                const msg = `✅ 已同步 ${items.length} 个 PR（Merged ${merged}），新增 ${r.added} 条`;
+                loadPlans();
+                if (currentActiveIndex !== null && (getStoredPlans()[currentActiveIndex]?.id ?? getStoredPlans()[currentActiveIndex]?.text) === key) {
+                    renderCurrentEntries();
+                }
+                setSyncStatus(`${syncStatusText(plan)} · 共 ${items.length} 个 PR`);
+                if (!opts.silent || r.added) showPrToast(msg);
+            } catch (err) {
+                const msg = err && err.kind === 'local' ? '本地数据读取异常，为保护数据已取消本次写入'
+                    : err && err.kind === 'gone' ? '目标已不存在，已取消同步'
+                    : friendlySyncError(err);
+                setSyncStatus(msg);
+                if (!opts.silent) showPrToast('⚠️ ' + msg);
+            } finally {
+                prSyncing = false;
+                document.querySelectorAll('.plan-sync-btn, #prSyncBtn').forEach(b => b.classList.remove('is-syncing'));
+            }
+        }
+
+        // 手动决定某条 PR 是否计入“已合并计数”
+        function togglePrCount(index, checked, event) {
+            if (event) event.stopPropagation();
+            updateBooks(books => {
+                const b = books[index];
+                if (!b) return;
+                b.status = checked ? 'done' : (b.prState === 'open' ? 'reading' : '');
+                // 与自动规则一致时解除锁定，之后跟随 GitHub 状态自动更新
+                if (b.status === autoStatusOf(b.prState)) delete b.countLocked; else b.countLocked = true;
+            });
+        }
+
 
         function goBackToHome() {
             currentActiveIndex = null;
@@ -743,7 +1062,7 @@
             const plans = getStoredPlans();
             const plan = plans[currentActiveIndex];
             plan.books = plan.books || [];
-            plan.books.unshift({ name, status: '' });
+            plan.books.unshift({ name, status: isPrPlan(plan) ? 'done' : '' });   // PR 记录默认视为已合并
             savePlans(plans); input.value = ''; renderBooks(plan.books);
             loadPlans();
         }
@@ -813,6 +1132,10 @@
                     : /^[48]/.test(code) ? 'bj' : '';
                 if (market) return `https://quote.eastmoney.com/${market}${code}.html`;
             }
+            const parenTicker = raw.match(/[（(]\s*([A-Za-z][A-Za-z0-9.-]*)\s*[)）]/);
+            if (parenTicker) {
+                return `https://www.futunn.com/stock/${encodeURIComponent(parenTicker[1].toUpperCase())}-US`;
+            }
             if (/\p{Script=Han}/u.test(raw)) {
                 return `https://so.eastmoney.com/web/s?keyword=${encodeURIComponent(raw)}`;
             }
@@ -823,19 +1146,228 @@
                 : `https://www.tradingview.com/symbols/${encoded}/`;
         }
 
+        // ================= 股票跨周期总纲与 7 只核心标的预设 =================
+        const STOCK_MANIFESTO_KEY = 'stock_manifesto_collapsed_v1';
+        const STOCK_CYCLES = [
+            { key: '长线压舱石', pill: '🛡️ 长线压舱石', cls: 'cyc-long' },
+            { key: '短中期波段', pill: '⏳ 短中期波段', cls: 'cyc-mid' },
+            { key: '跨年顺风', pill: '🌊 跨年顺风', cls: 'cyc-cross' },
+            { key: '短线脉冲', pill: '⚡ 短线脉冲', cls: 'cyc-pulse' }
+        ];
+        const STOCK_STATUS_CYCLE = {
+            pending: { next: 'triggered', label: '⏳ 待触发', cls: 'st-pending' },
+            triggered: { next: 'done', label: '🔔 已触发', cls: 'st-triggered' },
+            done: { next: 'pending', label: '✅ 已执行/持有中', cls: 'st-done' }
+        };
+        const STOCK_STRATEGY_PRESETS = [
+            {
+                name: '谷歌（GOOG）',
+                aliases: ['GOOG', 'GOOGL', '谷歌'],
+                cycle: '长线压舱石',
+                cycleLabel: '🛡️ 长线压舱石',
+                alert: '核心底仓长期持有',
+                statusState: 'done',
+                statusText: '✅ 核心底仓长期持有',
+                strategy: 'AI 基础设施与现金流定海神针，长线底仓不动摇。'
+            },
+            {
+                name: 'BABA',
+                aliases: ['BABA', '阿里巴巴'],
+                cycle: '长线压舱石',
+                cycleLabel: '🛡️ 长线压舱石（半年-1年）',
+                alert: '$81.00（区间 $80–$81）',
+                statusState: 'pending',
+                statusText: '⏳ 等低吸触发 ($80–$81)',
+                strategy: '现有底仓成本约 $87，挂单等回踩 $80–$81 附近加仓第二批底仓，拉低均价后拿长周期估值修复。'
+            },
+            {
+                name: 'CRM',
+                aliases: ['CRM', 'SALESFORCE'],
+                cycle: '长线压舱石',
+                cycleLabel: '🛡️ 长线压舱石（半年-1年）',
+                alert: '$160.00',
+                statusState: 'pending',
+                statusText: '⏳ 等低吸触发 ($160)',
+                strategy: '现有底仓成本约 $200，挂单等回踩 $160 附近企稳加仓第二批，拿长周期等 AI Agent 商业化兑现。'
+            },
+            {
+                name: '兴业银锡',
+                aliases: ['兴业银锡', '000426'],
+                cycle: '短中期波段',
+                cycleLabel: '⏳ 短中期主力（~3个月）',
+                alert: '¥25.50（止盈区间 ¥25.50–¥26.50）',
+                statusState: 'done',
+                statusText: '✅ 2026-12-15 已在 ¥21.46 补仓 500 股',
+                strategy: '合计持有 1,000 股（综合均价约 ¥28.23），不再加第 3 批；反弹至 ¥25.50–¥26.50 先止盈新补的 500 股做滚动降本（新仓硬防守线 ¥19.20–¥19.50）。'
+            },
+            {
+                name: 'AGQ',
+                aliases: ['AGQ'],
+                cycle: '跨年顺风',
+                cycleLabel: '🌊 跨年顺风主升仓（长于兴业银锡）',
+                alert: '右侧顺风确认（2027美联储停止加息/降息 + 突破均线多头）',
+                statusState: 'pending',
+                statusText: '⏳ 等待2027右侧顺风确认',
+                strategy: '当前逆风绝不左侧加仓；等2027年宏观与趋势顺风确认后再右侧果断买入。老仓：合资账户 529 股（成本 $57.872）+ 个人账户 133 股（成本 $44.139），不占新增预算。'
+            },
+            {
+                name: 'SCO',
+                aliases: ['SCO'],
+                cycle: '短线脉冲',
+                cycleLabel: '⚡ 短期脉冲战术单（10–15天）',
+                alert: '$21.30（低吸区间 $21.00–$21.50）',
+                statusState: 'pending',
+                statusText: '⏳ 等回踩 $21.00–$21.50 低吸',
+                strategy: '不追 $22.5+ 半山腰，仅限单账户等回踩 $21 左右企稳再入 500 股，入场后短期涨至 $23.50/$24.50 即出（硬止损 $19.80）；老尾仓（成本 $27.337）若直接冲高至 $24–$25 顺势清掉。'
+            },
+            {
+                name: 'KORU',
+                aliases: ['KORU'],
+                cycle: '短线脉冲',
+                cycleLabel: '⚡ 高波动快进快出尾仓',
+                alert: '$8.20（卖出区间 $8.20–$8.50）',
+                statusState: 'pending',
+                statusText: '⏳ 挂单 $8.20–$8.50 等脉冲落袋',
+                strategy: '仓位不多（成本 $8 出头），不补仓，挂 $8.20–$8.50 限价单等脉冲反弹落袋。'
+            }
+        ];
+
+        let activeStockFilter = 'all';
+
+        function applyStockManifestoState() {
+            const panel = document.getElementById('stockManifesto');
+            const btn = document.getElementById('manifestoToggle');
+            const collapsed = localStorage.getItem(STOCK_MANIFESTO_KEY) === '1';
+            panel.classList.toggle('is-collapsed', collapsed);
+            btn.textContent = collapsed ? '展开总纲 ▾' : '收起总纲 ▴';
+        }
+        function toggleStockManifesto() {
+            const collapsed = localStorage.getItem(STOCK_MANIFESTO_KEY) === '1';
+            localStorage.setItem(STOCK_MANIFESTO_KEY, collapsed ? '0' : '1');
+            applyStockManifestoState();
+        }
+        function setStockFilter(key) {
+            activeStockFilter = key;
+            isBookListExpanded = true;
+            renderCurrentEntries();
+        }
+        function stockCycleMeta(cycle) {
+            return STOCK_CYCLES.find(c => c.key === cycle) || { key: '', pill: '🏷 设置周期', cls: 'cyc-none' };
+        }
+        function stockStatusMeta(stock) {
+            const state = STOCK_STATUS_CYCLE[stock.statusState] ? stock.statusState : 'pending';
+            const cfg = STOCK_STATUS_CYCLE[state];
+            return { state, cls: cfg.cls, label: (stock.statusText || '').trim() || cfg.label };
+        }
+        function matchStockPreset(stock, preset) {
+            const raw = String(stock?.name || '').trim().toUpperCase();
+            if (!raw) return false;
+            if (raw === preset.name.toUpperCase()) return true;
+            return (preset.aliases || []).some(a => {
+                const u = a.toUpperCase();
+                return raw === u || raw.includes(u);
+            });
+        }
+        function syncStockStrategyPresets() {
+            if (currentActiveIndex === null || !isCurrentStockPlan()) return;
+            if (!confirm('将 7 只核心标的（谷歌/GOOG、BABA、CRM、兴业银锡、AGQ、SCO、KORU）的最新周期标签、触发提醒价、状态与策略纪律同步到当前列表？\n（已有的其他自选股票会保留，不会被删除）')) return;
+            const plans = getStoredPlans();
+            const plan = plans[currentActiveIndex];
+            plan.stocks = Array.isArray(plan.stocks) ? plan.stocks : [];
+            let updated = 0, added = 0;
+            STOCK_STRATEGY_PRESETS.forEach(preset => {
+                const payload = {
+                    name: preset.name,
+                    cycle: preset.cycle,
+                    cycleLabel: preset.cycleLabel,
+                    alert: preset.alert,
+                    statusState: preset.statusState,
+                    statusText: preset.statusText,
+                    strategy: preset.strategy
+                };
+                const existing = plan.stocks.find(s => matchStockPreset(s, preset));
+                if (existing) {
+                    Object.assign(existing, payload);
+                    updated++;
+                } else {
+                    plan.stocks.push(payload);
+                    added++;
+                }
+            });
+            savePlans(plans);
+            activeStockFilter = 'all';
+            isBookListExpanded = true;
+            renderStocks(plan.stocks);
+            loadPlans();
+            showPrToast(`✅ 已同步策略预设：更新 ${updated} 只，新增 ${added} 只`);
+        }
+
+        function renderStockFilterBar(stocks) {
+            const bar = document.getElementById('stockFilterBar');
+            const pills = [{ key: 'all', label: `全部 (${stocks.length})` }].concat(
+                STOCK_CYCLES.map(c => ({
+                    key: c.key,
+                    label: `${c.pill} (${stocks.filter(s => s.cycle === c.key).length})`
+                }))
+            );
+            bar.innerHTML = pills.map(p => `<button type="button" class="filter-pill${activeStockFilter === p.key ? ' is-active' : ''}" onclick="setStockFilter('${p.key}')">${escapeHtml(p.label)}</button>`).join('');
+        }
+
         function renderStocks(stocks) {
             const list = document.getElementById('bookList'); list.innerHTML = '';
             list.classList.toggle('is-collapsed', !isBookListExpanded);
-            document.getElementById('bookListToggleText').textContent = `${isBookListExpanded ? '收起' : '展开'}股票策略明细（共 ${stocks.length} 只）`;
+            renderStockFilterBar(stocks);
+            const entries = stocks
+                .map((stock, index) => ({ stock, index }))
+                .filter(({ stock }) => activeStockFilter === 'all' || stock.cycle === activeStockFilter);
+            const filterNote = activeStockFilter === 'all' ? '' : ` · 当前筛选「${activeStockFilter}」${entries.length} 只`;
+            document.getElementById('bookListToggleText').textContent = `${isBookListExpanded ? '收起' : '展开'}股票策略明细（共 ${stocks.length} 只${filterNote}）`;
             document.getElementById('bookListToggle').setAttribute('aria-expanded', String(isBookListExpanded));
             document.getElementById('readingProgress').textContent = `已记录 ${stocks.length} 条股票策略`;
             renderBookMarquee(stocks, true);
-            stocks.forEach((stock, index) => {
+            if (!entries.length) {
+                list.innerHTML = '<div class="stock-empty-filter">当前周期分类下暂无标的，可点击「全部」查看或同步策略预设。</div>';
+                return;
+            }
+            entries.forEach(({ stock, index }, displayIdx) => {
                 const row = makeDraggableEntry(index, 'stock');
-                row.innerHTML = `<div class="book-main"><span class="drag-handle" draggable="false" title="拖动排序">⋮⋮</span><span class="book-number">${index + 1}</span><div class="book-name" contenteditable="true" onblur="renameStock(${index},this)">${escapeHtml(stock.name || '')}</div></div>
+                const cyc = stockCycleMeta(stock.cycle);
+                const cycText = (stock.cycleLabel || '').trim() || cyc.pill;
+                const st = stockStatusMeta(stock);
+                row.innerHTML = `<div class="book-main"><span class="drag-handle" draggable="false" title="拖动排序">⋮⋮</span><span class="book-number">${displayIdx + 1}</span><div class="book-name" contenteditable="true" onblur="renameStock(${index},this)">${escapeHtml(stock.name || '')}</div><button type="button" class="stock-cycle-badge ${cyc.cls}" onclick="cycleStockTier(${index},event)" title="点击切换所属周期分层">${escapeHtml(cycText)}</button></div>
                     <div class="book-actions"><a class="stock-chart-link" href="${stockChartUrl(stock.name)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">走势 ↗</a><button class="move-btn" onclick="moveStock(${index},-1)" ${index===0?'disabled':''} aria-label="上移">↑</button><button class="move-btn" onclick="moveStock(${index},1)" ${index===stocks.length-1?'disabled':''} aria-label="下移">↓</button><button class="delete-btn" aria-label="删除股票" onclick="deleteStock(${index})">×</button></div>
-                    <textarea class="stock-strategy" placeholder="投资策略" oninput="saveStockStrategy(${index},this.value)">${escapeHtml(stock.strategy || '')}</textarea>`;
+                    <div class="stock-meta-row"><label class="stock-alert-wrap"><span>🔔 触发提醒</span><input class="stock-alert-input" type="text" value="${escapeHtml(stock.alert || '')}" placeholder="填写触发提醒价或条件…" oninput="saveStockAlert(${index},this.value)"></label><button type="button" class="stock-status-pill ${st.cls}" onclick="cycleStockStatus(${index},event)" title="点击循环切换：待触发 → 已触发 → 已执行/持有中">${escapeHtml(st.label)}</button></div>
+                    <textarea class="stock-strategy" placeholder="投资策略与纪律" oninput="saveStockStrategy(${index},this.value)">${escapeHtml(stock.strategy || '')}</textarea>`;
                 list.appendChild(row);
+            });
+        }
+
+        function saveStockAlert(index, alertText) {
+            if (currentActiveIndex === null) return;
+            const plans = getStoredPlans(), stocks = plans[currentActiveIndex].stocks || [];
+            if (!stocks[index]) return;
+            stocks[index].alert = alertText; savePlans(plans);
+        }
+        function cycleStockStatus(index, event) {
+            if (event) event.stopPropagation();
+            updateStocks(stocks => {
+                const s = stocks[index];
+                if (!s) return;
+                const cur = STOCK_STATUS_CYCLE[s.statusState] ? s.statusState : 'pending';
+                const next = STOCK_STATUS_CYCLE[cur].next;
+                s.statusState = next;
+                s.statusText = STOCK_STATUS_CYCLE[next].label;
+            });
+        }
+        function cycleStockTier(index, event) {
+            if (event) event.stopPropagation();
+            updateStocks(stocks => {
+                const s = stocks[index];
+                if (!s) return;
+                const curIdx = STOCK_CYCLES.findIndex(c => c.key === s.cycle);
+                const next = STOCK_CYCLES[(curIdx + 1) % STOCK_CYCLES.length];
+                s.cycle = next.key;
+                s.cycleLabel = next.pill;
             });
         }
 
@@ -860,19 +1392,36 @@
         function deleteStock(index) { updateStocks(stocks => stocks.splice(index, 1)); }
 
         function renderBooks(books) {
+            const prMode = isCurrentPrPlan();
+            const plan = getStoredPlans()[currentActiveIndex] || {};
+            const labels = prMode ? PR_STATUS_LABEL : BOOK_STATUS_LABEL;
             const list = document.getElementById('bookList'); list.innerHTML = '';
             list.classList.toggle('is-collapsed', !isBookListExpanded);
-            document.getElementById('bookListToggleText').textContent = `${isBookListExpanded ? '收起' : '展开'}完整书单明细（共 ${books.length} 本）`;
+            document.getElementById('bookListToggleText').textContent = prMode
+                ? `${isBookListExpanded ? '收起' : '展开'}全部 PR 记录（共 ${books.length} 条）`
+                : `${isBookListExpanded ? '收起' : '展开'}完整书单明细（共 ${books.length} 本）`;
             document.getElementById('bookListToggle').setAttribute('aria-expanded', String(isBookListExpanded));
             renderBookMarquee(books);
             const finishedCount = books.filter(book => normalizeBookStatus(book) === 'done').length;
-            document.getElementById('readingProgress').textContent = `已读完 ${finishedCount} / ${books.length} 本`;
+            if (prMode) {
+                const p = getPlanProgress(plan);
+                const st = { merged: 0, closed: 0, open: 0 };
+                books.forEach(b => { if (b.prState && st[b.prState] !== undefined) st[b.prState]++; });
+                const ghPart = (st.merged + st.closed + st.open) ? ` ｜ GitHub：Merged ${st.merged} · Closed ${st.closed} · Open ${st.open}` : '';
+                document.getElementById('readingProgress').textContent = (p
+                    ? `已计入 ${p.done} / ${p.total} ${p.unit} · ${p.pct}%${books.length ? '' : (p.done ? '（手动计数）' : '')}`
+                    : `已计入 ${finishedCount} 个`) + ghPart;
+            } else {
+                document.getElementById('readingProgress').textContent = `已读完 ${finishedCount} / ${books.length} 本`;
+            }
             books.forEach((book, index) => {
                 book.status = normalizeBookStatus(book);
                 const row = makeDraggableEntry(index, 'book');
-                row.innerHTML = `<div class="book-main"><span class="drag-handle" draggable="false" title="拖动排序">⋮⋮</span><span class="book-number">${index + 1}</span><div class="book-name" contenteditable="true" onblur="renameBook(${index},this)">${escapeHtml(book.name || '')}</div>
-                    </div><div class="book-actions"><button class="status-pill status-${book.status || 'todo'}" onclick="cycleBookStatus(${index},event)" title="点击切换：未读 → 正在读 → 已读完">${BOOK_STATUS_LABEL[book.status] || BOOK_STATUS_LABEL['']}</button><button class="move-btn" onclick="moveBook(${index},-1)" ${index===0?'disabled':''} aria-label="上移">↑</button><button class="move-btn" onclick="moveBook(${index},1)" ${index===books.length-1?'disabled':''} aria-label="下移">↓</button><button class="delete-btn" aria-label="删除书籍" onclick="deleteBook(${index})">×</button></div>
-                    <input class="book-summary" type="text" value="${escapeHtml(book.summary || '')}" oninput="saveBookSummary(${index},this.value)">`;
+                row.innerHTML = `<div class="book-main"><span class="drag-handle" draggable="false" title="拖动排序">⋮⋮</span><span class="book-number">${index + 1}</span>${prMode && book.prState ? `<span class="pr-state pr-${book.prState}">${PR_STATE_LABEL[book.prState] || ''}</span>` : ''}<div class="book-name" contenteditable="true" onblur="renameBook(${index},this)">${escapeHtml(book.name || '')}</div>${prMode ? prLinkHtml(book) : ''}
+                    </div><div class="book-actions">${prMode && book.prState
+                        ? `<label class="count-toggle${book.countLocked ? ' is-locked' : ''}" title="${book.countLocked ? '已手动调整，同步时保留你的选择' : '默认：Merged 计入，Closed/Open 不计入'}" onclick="event.stopPropagation()"><input type="checkbox" ${book.status === 'done' ? 'checked' : ''} onchange="togglePrCount(${index},this.checked,event)">计入</label>`
+                        : `<button class="status-pill status-${book.status || 'todo'}" onclick="cycleBookStatus(${index},event)" title="${prMode ? '点击切换：待提交 → Review 中 → 已合并' : '点击切换：未读 → 正在读 → 已读完'}">${labels[book.status] || labels['']}</button>`}<button class="move-btn" onclick="moveBook(${index},-1)" ${index===0?'disabled':''} aria-label="上移">↑</button><button class="move-btn" onclick="moveBook(${index},1)" ${index===books.length-1?'disabled':''} aria-label="下移">↓</button><button class="delete-btn" aria-label="删除书籍" onclick="deleteBook(${index})">×</button></div>
+                    <input class="book-summary" type="text" value="${escapeHtml(book.summary || '')}" placeholder="${prMode ? 'PR 说明 / 备注' : ''}" oninput="saveBookSummary(${index},this.value)">`;
                 list.appendChild(row);
             });
         }
@@ -904,6 +1453,7 @@
         function renameBook(index, el) { const name = el.textContent.trim(); if (name) updateBooks(books => books[index].name = name); else { const p=getStoredPlans()[currentActiveIndex]; el.textContent=p.books[index].name; } }
         // 状态胶囊：未读('') → 正在读('reading') → 已读完('done') → 未读，沿用原有 status 取值，旧数据无需迁移
         const BOOK_STATUS_LABEL = { '': '○ 未读', reading: '📖 正在读', done: '✓ 已读完' };
+        const PR_STATUS_LABEL = { '': '○ 待提交', reading: '🔍 Review 中', done: '✓ 已合并' };
         const BOOK_STATUS_NEXT = { '': 'reading', reading: 'done', done: '' };
         function cycleBookStatus(index, event) {
             if (event) event.stopPropagation();
